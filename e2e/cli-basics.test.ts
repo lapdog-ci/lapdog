@@ -86,6 +86,7 @@ describe("lapdog CLI contract: basics and preflight", () => {
 		expect(await readFile(join(out, "comment.md"), "utf8")).toContain(
 			"## Visual Diff",
 		);
+		expect(existsSync(join(repo.dir, ".git", "lapdog"))).toBe(false);
 	});
 
 	test("returns exit 2 and exact errors for argument failures", () => {
