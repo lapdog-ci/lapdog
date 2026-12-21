@@ -23,23 +23,23 @@ Works with any repository that uses GitHub pull requests.
 
 Requires [Node.js 22.12+](https://nodejs.org) and Git. Running checks and publishing screenshot reports also requires an authenticated [GitHub CLI](https://cli.github.com).
 
-Add it as a dev dependency, so the version is pinned in the project next to its `lapdog.yml`, and install the `lapdog` skill, which teaches your coding agent when and how to run it:
+Add it as a dev dependency, so the version is pinned in the project next to its `lapdog.yml`, then run `lapdog init`, which installs the `lapdog` skill that teaches your coding agent when and how to run it:
 
 ```sh
 # pnpm
 pnpm add -D github:lapdog-ci/lapdog#v2.0.0
-pnpm dlx skills add lapdog-ci/lapdog --skill lapdog
+pnpm exec lapdog init
 
 # npm
 npm i -D github:lapdog-ci/lapdog#v2.0.0
-npx skills add lapdog-ci/lapdog --skill lapdog
+npx lapdog init
 
 # bun
 bun add -D github:lapdog-ci/lapdog#v2.0.0
-bunx skills add lapdog-ci/lapdog --skill lapdog
+bunx lapdog init
 ```
 
-From the release after 2.0.0, `lapdog init` installs the skill for you, then prints a command that has your coding agent write `lapdog.yml`.
+`lapdog init` installs the skill for you, then prints a command that has your coding agent write `lapdog.yml`.
 
 ```sh
 $ pnpm exec lapdog --version   # or: npx lapdog --version, bunx lapdog --version
