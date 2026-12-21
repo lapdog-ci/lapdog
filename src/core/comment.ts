@@ -37,6 +37,7 @@ export type CommentNotRun = {
 
 export type EmojiCommentInput = {
 	sha: string;
+	cloudUrl?: string;
 	checks: CommentCheck[];
 	notRun?: CommentNotRun[];
 	screens?: CommentScreens;
@@ -138,7 +139,8 @@ export function renderEmojiComment(
 	input: EmojiCommentInput,
 	maxChars = MAX_COMMENT_CHARS,
 ): string {
-	const header = `### lapdog · \`${input.sha.slice(0, 7)}\``;
+	const shortSha = `\`${input.sha.slice(0, 7)}\``;
+	const header = `### lapdog · ${input.cloudUrl ? `[${shortSha}](${input.cloudUrl})` : shortSha}`;
 	const bullets = input.checks.map(
 		(check) =>
 			`- ${stateIcon(check.state)} \`${check.context}\` ${check.description}`,

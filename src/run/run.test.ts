@@ -47,7 +47,11 @@ test("rejects unsupported record versions before replay", async () => {
 	).rejects.toThrow();
 });
 
-function fixture(previous?: RunRecord) {
+function fixture(
+	previous?: RunRecord,
+	previousUrl?: string,
+	writtenUrl?: string,
+) {
 	return {
 		now: vi
 			.fn()
@@ -59,11 +63,18 @@ function fixture(previous?: RunRecord) {
 		status: vi.fn().mockResolvedValue(""),
 		execute: vi.fn().mockResolvedValue({ exitCode: 0, files: [] }),
 		store: {
-			writeRun: vi.fn().mockResolvedValue({ id: "new" }),
+			writeRun: vi.fn().mockResolvedValue({
+				id: "new",
+				...(writtenUrl ? { url: writtenUrl } : {}),
+			}),
 			listRuns: vi.fn().mockResolvedValue([]),
-			latestRun: vi
-				.fn()
-				.mockResolvedValue(previous && { id: "abc", record: previous }),
+			latestRun: vi.fn().mockResolvedValue(
+				previous && {
+					id: "abc",
+					record: previous,
+					...(previousUrl ? { url: previousUrl } : {}),
+				},
+			),
 			listChecks: vi.fn().mockResolvedValue({ checks: [], notRun: [] }),
 			writeChecks: vi.fn().mockResolvedValue({}),
 			readScreens: vi.fn().mockResolvedValue(undefined),
@@ -176,4 +187,23 @@ test("reused --status always posts once", async () => {
 	expect(ports.postStatus.mock.calls).toEqual([
 		[resultPost(record), record.commit],
 	]);
+});
+
+test("forwards commit page URL as targetUrl on fresh and reused --status posts", async () => {
+	const commitUrl = `https://cloud.test/workspace/ws-1/commits/sam/parser/${record.commit}`;
+	const freshPorts = fixture(undefined, undefined, commitUrl);
+	const freshResult = await run(freshPorts, record.name, record.command.argv, {
+		status: true,
+	});
+	expect(freshPorts.postStatus).toHaveBeenLastCalledWith(
+		{ ...resultPost(freshResult), targetUrl: commitUrl },
+		record.commit,
+	);
+
+	const reusedPorts = fixture(record, commitUrl);
+	await run(reusedPorts, record.name, [], { status: true });
+	expect(reusedPorts.postStatus).toHaveBeenCalledWith(
+		{ ...resultPost(record), targetUrl: commitUrl },
+		record.commit,
+	);
 });
