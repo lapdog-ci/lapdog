@@ -72,7 +72,6 @@ describe("lapdog CLI contract: share and cloud uploads", () => {
 							id: "45fc03eb-21b0-42d0-9fc5-d9be8847c871",
 							url: `${baseUrl}/r/view`,
 							claimUrl: `${baseUrl}/claim/keep`,
-							access: "link",
 							expiresAt: "2026-12-18T00:00:00Z",
 							uploadKey: "lpd_temporary",
 							uploadKeyExpiresAt: "2026-12-15T01:00:00Z",
@@ -251,7 +250,6 @@ describe("lapdog CLI contract: share and cloud uploads", () => {
 		const revokedIds: string[] = [];
 		let failUploads = false;
 		let nextReused = true;
-		let nextAccess: "link" | "github-read" = "github-read";
 		let nextExpiresAt: string | null = new Date(
 			Date.now() + 12 * 86400000,
 		).toISOString();
@@ -272,7 +270,6 @@ describe("lapdog CLI contract: share and cloud uploads", () => {
 						JSON.stringify({
 							id: "45fc03eb-21b0-42d0-9fc5-d9be8847c871",
 							url: `${baseUrl}/r/Pf7`,
-							access: nextAccess,
 							expiresAt: nextExpiresAt,
 							reused: nextReused,
 							present: {
@@ -357,13 +354,12 @@ describe("lapdog CLI contract: share and cloud uploads", () => {
 				`shared the latest results for ${repo.sha.slice(0, 7)} (existing link): ${apiUrl}/r/Pf7`,
 			);
 			expect(reusedExpiry.stdout).toContain(
-				"only people who can read acme/web on GitHub, after signing in can open it until",
+				"anyone with the link can open it until",
 			);
 			expect(reusedExpiry.stdout).toContain(
 				"12 days left); --force creates a new link",
 			);
 
-			nextAccess = "link";
 			nextExpiresAt = null;
 			const reusedNever = await runAsync(["share"]);
 			expect(reusedNever.status).toBe(0);

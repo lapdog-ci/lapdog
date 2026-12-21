@@ -71,14 +71,12 @@ describe("formatShareLines", () => {
 				short: "3f9c2ab",
 				url: "https://lapdog.globalunderdog.com/r/Pf7",
 				expiresAt: "2027-01-14T10:00:00.000Z",
-				repo: "acme/web",
-				access: "github-read",
 				reused: true,
 				now,
 			}),
 		).toEqual([
 			"shared the latest results for 3f9c2ab (existing link): https://lapdog.globalunderdog.com/r/Pf7",
-			"only people who can read acme/web on GitHub, after signing in can open it until 2027-01-14 10:00 UTC (12 days left); --force creates a new link",
+			"anyone with the link can open it until 2027-01-14 10:00 UTC (12 days left); --force creates a new link",
 		]);
 	});
 
@@ -88,8 +86,6 @@ describe("formatShareLines", () => {
 				short: "3f9c2ab",
 				url: "https://lapdog.globalunderdog.com/r/Zz9",
 				expiresAt: null,
-				repo: "acme/web",
-				access: "link",
 				reused: true,
 				now,
 			}),
@@ -105,8 +101,6 @@ describe("formatShareLines", () => {
 				short: "3f9c2ab",
 				url: "https://lapdog.globalunderdog.com/r/New",
 				expiresAt: "2027-02-01T10:00:00.000Z",
-				repo: "acme/web",
-				access: "link",
 				reused: false,
 				now,
 			}),
@@ -140,7 +134,6 @@ describe("publish", () => {
 			id: "00000000-0000-0000-0000-000000000001",
 			url: "https://lapdog.example/r/Pf7",
 			expiresAt: null,
-			access: "link",
 			reused: false,
 			present: { checks: [], runs: [], screens: null },
 		});
@@ -176,7 +169,6 @@ describe("publish", () => {
 			id: "00000000-0000-0000-0000-000000000001",
 			url: "https://lapdog.example/r/Pf7",
 			expiresAt: null,
-			access: "link",
 			reused: true,
 			present: { checks: [], runs: [], screens: null },
 		});
@@ -189,7 +181,6 @@ describe("publish", () => {
 			id: "00000000-0000-0000-0000-000000000002",
 			url: "https://lapdog.example/r/New",
 			expiresAt: null,
-			access: "link",
 			reused: false,
 			present: { checks: [], runs: [], screens: null },
 		});

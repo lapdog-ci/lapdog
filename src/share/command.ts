@@ -18,7 +18,6 @@ import { renderShareMarkdown, type ShareBadgeRecord } from "./markdown.js";
 import { formatUploadSummary } from "./select-runs.js";
 
 type CloudClient = ReturnType<CommandPorts["createCloudClient"]>;
-type Link = Awaited<ReturnType<CloudClient["shares"]["list"]>>[number];
 type CreatedShare =
 	| Awaited<ReturnType<CloudClient["shares"]["create"]>>
 	| Awaited<ReturnType<CloudClient["shares"]["createTemporary"]>>;
@@ -32,18 +31,11 @@ type SharePresent = {
 	screens: ({ id: string } & ScreenCounts) | null;
 };
 
-const audience = (link: Pick<Link, "repo" | "access">) =>
-	link.access === "link"
-		? "anyone with the link"
-		: `only people who can read ${link.repo} on GitHub, after signing in`;
-
 export function formatShareLines({
 	short,
 	url,
 	claimUrl,
 	expiresAt,
-	repo,
-	access,
 	reused,
 	now = Date.now(),
 }: {
@@ -51,8 +43,6 @@ export function formatShareLines({
 	url: string;
 	claimUrl?: string;
 	expiresAt: string | null;
-	repo: string;
-	access: "link" | "github-read";
 	reused: boolean;
 	now?: number;
 }): string[] {
@@ -69,12 +59,10 @@ export function formatShareLines({
 			? "72 hours"
 			: `${days} day${days === 1 ? "" : "s"}${reused ? " left" : ""}`;
 		lines.push(
-			`${audience({ repo, access })} can open it until ${expiresAt.slice(0, 16).replace("T", " ")} UTC (${duration})${hint}`,
+			`anyone with the link can open it until ${expiresAt.slice(0, 16).replace("T", " ")} UTC (${duration})${hint}`,
 		);
 	} else {
-		lines.push(
-			`${audience({ repo, access })} can open it (never expires)${hint}`,
-		);
+		lines.push(`anyone with the link can open it (never expires)${hint}`);
 	}
 	if (claimUrl) {
 		lines.push(`to keep it 30 days, open ${claimUrl} and sign in`);
@@ -159,7 +147,7 @@ async function manage(ports: CommandPorts, value?: string) {
 				? `expires ${l.expiresAt.slice(0, 10)}`
 				: "never expires";
 			ports.print(
-				`${l.url}  ${l.commit.slice(0, 7)}  ${l.repo}  ${expiry}  ${audience(l)}`,
+				`${l.url}  ${l.commit.slice(0, 7)}  ${l.repo}  ${expiry}  anyone with the link`,
 			);
 		}
 		return;
@@ -222,7 +210,7 @@ function renderShareOutput(
 	ports: CommandPorts,
 ) {
 	const short = commit.slice(0, 7);
-	const { url, access, expiresAt } = link;
+	const { url, expiresAt } = link;
 	const claimUrl = "claimUrl" in link ? link.claimUrl : undefined;
 	const uploaded = {
 		checks: syncResult.checks.map((c) => c.name),
@@ -235,7 +223,6 @@ function renderShareOutput(
 				url,
 				claimUrl,
 				expiresAt,
-				access,
 				repo,
 				commit,
 				reused,
@@ -250,8 +237,6 @@ function renderShareOutput(
 		url,
 		claimUrl,
 		expiresAt,
-		repo,
-		access,
 		reused,
 	})) {
 		statusOut(line);
