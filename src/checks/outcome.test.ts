@@ -128,6 +128,38 @@ test("an all-path-skipped selection posts success without the zero-run message",
 	]);
 	expect(report.message).toBeUndefined();
 	expect(report.exitCode).toBe(0);
+	expect(
+		postingOutcome(report, "sam/parser", sha, {
+			posted: 1,
+			pendingFailures: 0,
+			finalFailures: 0,
+		}).message,
+	).toContain("0 passed, 1 skipped");
+});
+
+test("posted summaries separate passing Checks from reused path skips", () => {
+	const plan = planRun(checks, {
+		force: false,
+		latest: new Map([
+			["docs", { name: "docs", outcome: { status: "path-skipped" } }],
+		]),
+		changed: ["src/index.ts"],
+	});
+	const report = outcome(
+		plan,
+		[
+			{ check: lint, status: "passed", duration: 1 },
+			{ check: build, status: "passed", duration: 1 },
+		],
+		sha,
+	);
+	expect(
+		postingOutcome(report, "sam/parser", sha, {
+			posted: 2,
+			pendingFailures: 0,
+			finalFailures: 0,
+		}).message,
+	).toContain("2 passed, 1 skipped");
 });
 
 test("the report uses config order and posts path skips before completed Checks", () => {
