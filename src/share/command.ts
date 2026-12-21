@@ -49,23 +49,27 @@ export function formatShareLines({
 	const lines = [
 		`shared the latest results for ${short}${reused ? " (existing link)" : ""}: ${url}`,
 	];
+	if (claimUrl) {
+		lines.push(
+			expiresAt
+				? `the link expires ${expiresAt.slice(0, 16).replace("T", " ")} UTC (72 hours); to keep it, open ${claimUrl} and sign in`
+				: `to keep it, open ${claimUrl} and sign in`,
+		);
+		lines.push("anyone with the claim link can keep or delete these results");
+		return lines;
+	}
 	const hint = reused ? "; --force creates a new link" : "";
 	if (expiresAt) {
 		const days = Math.max(
 			0,
 			Math.round((Date.parse(expiresAt) - now) / 86400000),
 		);
-		const duration = claimUrl
-			? "72 hours"
-			: `${days} day${days === 1 ? "" : "s"}${reused ? " left" : ""}`;
+		const duration = `${days} day${days === 1 ? "" : "s"}${reused ? " left" : ""}`;
 		lines.push(
 			`anyone with the link can open it until ${expiresAt.slice(0, 16).replace("T", " ")} UTC (${duration})${hint}`,
 		);
 	} else {
 		lines.push(`anyone with the link can open it (never expires)${hint}`);
-	}
-	if (claimUrl) {
-		lines.push(`to keep it 30 days, open ${claimUrl} and sign in`);
 	}
 	return lines;
 }

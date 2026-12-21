@@ -109,6 +109,23 @@ describe("formatShareLines", () => {
 			"anyone with the link can open it until 2027-02-01 10:00 UTC (30 days)",
 		]);
 	});
+
+	test("formats a temporary link with claim-link warning and no fixed 30-day promise", () => {
+		const lines = formatShareLines({
+			short: "61c0d9e",
+			url: "https://app.lapdog.globalunderdog.com/r/Jt8",
+			claimUrl: "https://app.lapdog.globalunderdog.com/claim/Vb4",
+			expiresAt: "2026-12-24T09:10:00.000Z",
+			reused: false,
+			now: Date.parse("2026-12-21T09:10:00.000Z"),
+		});
+		expect(lines).toEqual([
+			"shared the latest results for 61c0d9e: https://app.lapdog.globalunderdog.com/r/Jt8",
+			"the link expires 2026-12-24 09:10 UTC (72 hours); to keep it, open https://app.lapdog.globalunderdog.com/claim/Vb4 and sign in",
+			"anyone with the claim link can keep or delete these results",
+		]);
+		expect(lines.join("\n")).not.toContain("30 days");
+	});
 });
 
 describe("publish", () => {

@@ -211,19 +211,43 @@ describe("lapdog CLI contract: share and cloud uploads", () => {
 			expect(anonymousAuth).toBeUndefined();
 			expect(createAuth).toBe("Bearer lpd_temporary");
 			expect(shared.stdout + shared.stderr).not.toContain("lpd_temporary");
-			expect(JSON.parse(shared.stdout)).toMatchObject({
+			const sharedJson = JSON.parse(shared.stdout) as Record<string, unknown>;
+			expect(sharedJson).toMatchObject({
 				commit: repo.sha,
 				url: `${apiUrl}/r/view`,
 				claimUrl: `${apiUrl}/claim/keep`,
 				uploaded: { checks: ["lint", "unit"], screens: false },
 			});
+			expect("warning" in sharedJson).toBe(false);
+
+			const sharedText = await runAsync(
+				["share", "--commit", repo.sha.slice(0, 7)],
+				env,
+			);
+			expect(sharedText.status).toBe(0);
+			const textLines = sharedText.stdout.trim().split("\n");
+			expect(textLines).toEqual([
+				`shared the latest results for ${repo.sha.slice(0, 7)}: ${apiUrl}/r/view`,
+				`the link expires 2026-12-18 00:00 UTC (72 hours); to keep it, open ${apiUrl}/claim/keep and sign in`,
+				"anyone with the claim link can keep or delete these results",
+			]);
+			expect(sharedText.stdout).not.toContain("30 days");
+
+			const sharedMarkdown = await runAsync(
+				["share", "--commit", repo.sha.slice(0, 7), "--markdown"],
+				env,
+			);
+			expect(sharedMarkdown.status).toBe(0);
+			expect(sharedMarkdown.stdout).not.toContain(`${apiUrl}/claim/keep`);
+			expect(sharedMarkdown.stdout).not.toContain("anyone with the claim link");
+
 			const expired = await runAsync(["share"], {
 				...env,
 				LAPDOG_TOKEN: "expired",
 			});
 			expect(expired.status).toBe(1);
 			expect(expired.stderr).toContain("login expired");
-			expect(anonymousRequests).toBe(1);
+			expect(anonymousRequests).toBe(3);
 		} finally {
 			await new Promise<void>((resolve) => server.close(() => resolve()));
 		}
