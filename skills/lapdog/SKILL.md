@@ -65,7 +65,7 @@ An invalid file exits 1 with one line per problem, each naming the fix.
 - **A killed Run leaves `running…`.** SIGKILL (tool aborts send it), a crash, or power loss cannot post `interrupted`, so the Check stays pending on GitHub. Run `lapdog checks` again: pending Checks rerun. Never post Commit Statuses by hand.
 - **It waits its turn.** Runs serialize on a lock file — `~/.cache/lapdog.lock` by default; `$LAPDOG_LOCK` or `--lock` moves it, `--no-lock` skips the wait. Two worktrees running `lapdog checks` at once run one after the other; Ctrl-C while waiting exits 130 without touching the other Run.
 
-Run `lapdog checks --help` for options, examples, and exit codes. The full behavior is in the [usage contract](https://github.com/GlobalUnderdog/lapdog/blob/main/docs/context/usage.md).
+Run `lapdog checks --help` for options, examples, and exit codes. The full behavior is in the [usage contract](https://github.com/lapdog-ci/lapdog/blob/main/docs/context/usage.md).
 
 In a repo without `lapdog.yml`, run its GitHub Actions workflow through `act` (`>= 0.2.99`) and Docker with `lapdog checks --from-workflow .github/workflows/ci.yml`. Each runnable job posts `lapdog/<workflow file>/<job id>`, and jobs that need secrets, macOS/Windows runners, or exclude forks are reported as `not run` with their reason.
 

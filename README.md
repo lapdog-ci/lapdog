@@ -1,9 +1,11 @@
 <div align="center">
 
-# lapdog
+<img src="docs/assets/lapdog-logo.png" alt="Lapdog logo" width="120">
 
-[![CI](https://github.com/GlobalUnderdog/lapdog/actions/workflows/ci.yml/badge.svg)](https://github.com/GlobalUnderdog/lapdog/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v2.0.0-blue)](https://github.com/GlobalUnderdog/lapdog/releases)
+# Lapdog
+
+[![CI](https://github.com/lapdog-ci/lapdog/actions/workflows/ci.yml/badge.svg)](https://github.com/lapdog-ci/lapdog/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/release-v2.0.0-blue)](https://github.com/lapdog-ci/lapdog/releases)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.12-brightgreen)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -25,16 +27,16 @@ Add it as a dev dependency, so the version is pinned in the project next to its 
 
 ```sh
 # pnpm
-pnpm add -D github:GlobalUnderdog/lapdog#v2.0.0
-pnpm dlx skills add GlobalUnderdog/lapdog --skill lapdog
+pnpm add -D github:lapdog-ci/lapdog#v2.0.0
+pnpm dlx skills add lapdog-ci/lapdog --skill lapdog
 
 # npm
-npm i -D github:GlobalUnderdog/lapdog#v2.0.0
-npx skills add GlobalUnderdog/lapdog --skill lapdog
+npm i -D github:lapdog-ci/lapdog#v2.0.0
+npx skills add lapdog-ci/lapdog --skill lapdog
 
 # bun
-bun add -D github:GlobalUnderdog/lapdog#v2.0.0
-bunx skills add GlobalUnderdog/lapdog --skill lapdog
+bun add -D github:lapdog-ci/lapdog#v2.0.0
+bunx skills add lapdog-ci/lapdog --skill lapdog
 ```
 
 From the release after 2.0.0, `lapdog init` installs the skill for you, then prints a command that has your coding agent write `lapdog.yml`.
@@ -44,9 +46,9 @@ $ pnpm exec lapdog --version   # or: npx lapdog --version, bunx lapdog --version
 2.0.0
 ```
 
-For one-off runs use `npx github:GlobalUnderdog/lapdog#v2.0.0 checks`, `pnpm dlx`, or `bunx`; pin a tag for repeatability, because `pnpm dlx` and `bunx` cache the moving `#release` ref.
+For one-off runs use `npx github:lapdog-ci/lapdog#v2.0.0 checks`, `pnpm dlx`, or `bunx`; pin a tag for repeatability, because `pnpm dlx` and `bunx` cache the moving `#release` ref.
 
-`main` carries source only; installs come from the [`release`](https://github.com/GlobalUnderdog/lapdog/tree/release) branch and its tags.
+`main` carries source only; installs come from the [`release`](https://github.com/lapdog-ci/lapdog/tree/release) branch and its tags.
 
 ### Upgrading to 2.0
 
