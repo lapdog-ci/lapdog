@@ -4,8 +4,8 @@
 
 # Lapdog
 
-[![CI](https://github.com/lapdog-ci/lapdog/actions/workflows/ci.yml/badge.svg)](https://github.com/lapdog-ci/lapdog/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v3.0.0-blue)](https://github.com/lapdog-ci/lapdog/releases)
+[![CI](https://github.com/lapdog-ci/lapdog-ci/actions/workflows/ci.yml/badge.svg)](https://github.com/lapdog-ci/lapdog-ci/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/release-v3.1.0-blue)](https://github.com/lapdog-ci/lapdog-ci/releases)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.12-brightgreen)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -27,28 +27,28 @@ Add it as a dev dependency, so the version is pinned in the project next to its 
 
 ```sh
 # pnpm
-pnpm add -D github:lapdog-ci/lapdog#v3.0.0
+pnpm add -D github:lapdog-ci/lapdog-ci#v3.1.0
 pnpm exec lapdog-ci init
 
 # npm
-npm i -D github:lapdog-ci/lapdog#v3.0.0
-npx lapdog-ci init
+npm i -D github:lapdog-ci/lapdog-ci#v3.1.0
+npx --no -- lapdog-ci init
 
 # bun
-bun add -D github:lapdog-ci/lapdog#v3.0.0
-bunx lapdog-ci init
+bun add -D github:lapdog-ci/lapdog-ci#v3.1.0
+bunx --no-install lapdog-ci init
 ```
 
-`lapdog-ci init` installs the skill and adds one line to `AGENTS.md` (and to `CLAUDE.md` if you have one that does not import it) telling agents to run `lapdog-ci checks` after each commit on a PR branch. It then prints a command that has your coding agent write `lapdog.yml`.
+`lapdog-ci init` installs the skill and adds one line to `AGENTS.md` (and to `CLAUDE.md` if you have one that does not import it) telling agents to run `lapdog-ci checks` after each commit on a PR branch. It then prints a command that has your coding agent write `lapdog.yml` and open a pull request with the setup.
 
 ```sh
-$ pnpm exec lapdog-ci --version   # or: npx lapdog-ci --version, bunx lapdog-ci --version
-3.0.0
+$ pnpm exec lapdog-ci --version   # or: npx --no -- lapdog-ci --version, bunx --no-install lapdog-ci --version
+3.1.0
 ```
 
-For one-off runs use `npx github:lapdog-ci/lapdog#v3.0.0 checks`, `pnpm dlx`, or `bunx`; pin a tag for repeatability, because `pnpm dlx` and `bunx` cache the moving `#release` ref.
+For one-off runs use `npx github:lapdog-ci/lapdog-ci#v3.1.0 checks`, `pnpm dlx`, or `bunx`; pin a tag for repeatability, because `pnpm dlx` and `bunx` cache the moving `#release` ref.
 
-`main` carries source only; installs come from the [`release`](https://github.com/lapdog-ci/lapdog/tree/release) branch and its tags.
+`main` carries source only; installs come from the [`release`](https://github.com/lapdog-ci/lapdog-ci/tree/release) branch and its tags.
 
 ### Upgrading to 2.0
 

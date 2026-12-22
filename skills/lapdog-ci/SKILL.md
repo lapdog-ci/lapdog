@@ -6,7 +6,7 @@ description: Runs a pull request's Checks on this machine with `lapdog-ci checks
 
 # lapdog
 
-In a repo set up with `lapdog-ci init`, a plain `git push` pushes the current branch to `origin`, runs every Check in `lapdog.yml`, and posts one Commit Status, `lapdog/<check>`, per Check to the pushed commit. If any Check fails, `git push` exits 1 and prints why (the commit stays on `origin`). You can also invoke the Runner directly through the package manager: `pnpm exec lapdog-ci checks` or `npx lapdog-ci checks`.
+In a repo set up with `lapdog-ci init`, a plain `git push` pushes the current branch to `origin`, runs every Check in `lapdog.yml`, and posts one Commit Status, `lapdog/<check>`, per Check to the pushed commit. If any Check fails, `git push` exits 1 and prints why (the commit stays on `origin`). You can also invoke the Runner directly through the package manager: `pnpm exec lapdog-ci checks` or `npx --no -- lapdog-ci checks`.
 
 `lapdog-ci screens` screenshots every Storybook story at the PR's base and head commits and comments the changed ones on the PR. See [Show UI changes](#show-ui-changes).
 
@@ -18,7 +18,17 @@ Finish all of these after installing Lapdog, without waiting to be asked:
 2. Write `lapdog.yml` at the repository root, or complete the one already there. Add one Check for each command those jobs run to verify the code, including commands that are not `package.json` scripts. With no workflow, use the scripts that only verify, such as lint, type check, test, and build. Leave out dependency installs, and anything that cannot or should not run on this machine after each commit: deploys, publishes, and steps that need a CI secret. See [Add or change a Check](#add-or-change-a-check).
 3. Commit it with the other setup changes on a feature branch.
 4. Run `git push` (or `lapdog-ci checks`) and fix what fails until it exits 0.
-5. Tell the user which workflow commands you left without a Check, and why.
+5. Open a pull request with `gh pr create --repo <owner>/<repo> --head <branch>`, taking `<owner>/<repo>` from `git config --get remote.origin.url`. Without `--repo`, `gh` targets a fork's parent. Pass this body with `--body-file`:
+
+   ```markdown
+   - Each `lapdog/<check>` status here ran on the author's own machine, not in cloud CI.
+   - It is posted with the author's own `gh` login.
+   - This is trust, not enforcement: anyone with write access can post any status.
+   - Keep cloud CI on the default branch.
+   - Merging adds Lapdog's setup. It changes no branch rule.
+   ```
+
+6. Give the user the pull request link, and tell them which workflow commands you left without a Check, and why.
 
 ## Run after each commit
 
@@ -93,7 +103,7 @@ Minutes or spending limit used up, or jobs waiting for a runner: run the same ve
 - **A killed Run leaves `running…`.** SIGKILL (tool aborts send it), a crash, or power loss cannot post `interrupted`, so the Check stays pending on GitHub. Run `lapdog-ci checks` again: pending Checks rerun. Never post Commit Statuses by hand.
 - **It waits its turn.** Runs serialize on a lock file — `~/.cache/lapdog.lock` by default; `$LAPDOG_LOCK` or `--lock` moves it, `--no-lock` skips the wait. Two worktrees running `lapdog-ci checks` at once run one after the other; Ctrl-C while waiting exits 130 without touching the other Run.
 
-Run `lapdog-ci checks --help` for options, examples, and exit codes. The full behavior is in the [usage contract](https://github.com/lapdog-ci/lapdog/blob/main/docs/context/usage.md).
+Run `lapdog-ci checks --help` for options, examples, and exit codes. The full behavior is in the [usage contract](https://github.com/lapdog-ci/lapdog-ci/blob/main/docs/context/usage.md).
 
 In a repo without `lapdog.yml`, run its GitHub Actions workflow through `act` (`>= 0.2.99`) and Docker with `lapdog-ci checks --from-workflow .github/workflows/ci.yml`. Each runnable job posts `lapdog/<workflow file>/<job id>`, and jobs that need secrets, macOS/Windows runners, or exclude forks are reported as `not run` with their reason.
 

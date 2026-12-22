@@ -14,7 +14,7 @@ export const SETUP_PROMPT =
 	"Set up lapdog in this repository by reading .agents/skills/lapdog-ci/SKILL.md and following its Set up a repo steps.";
 
 export const INSTRUCTION_LINE =
-	"After each commit on a PR branch, run `git push` so lapdog runs the Checks and posts Commit Statuses (or run `lapdog-ci checks` directly); see `.agents/skills/lapdog-ci/SKILL.md`.";
+	"After each commit on a PR branch, run `git push` so lapdog runs the Checks and posts Commit Statuses (or run the Checks directly with `pnpm exec lapdog-ci checks`, or `npx --no -- lapdog-ci checks` with npm; if lapdog-ci is missing, install the repo's dependencies first); see `.agents/skills/lapdog-ci/SKILL.md`.";
 
 // AGENTS.md first: a CLAUDE.md that links to it then already has the line.
 const INSTRUCTION_FILES = [
