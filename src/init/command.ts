@@ -7,8 +7,10 @@ export function configureInit(command: Command): void {
 		.addHelpText(
 			"after",
 			`
-Installs the lapdog skill for Claude Code, Codex, and other coding agents. An
-agent then writes lapdog.yml: in a terminal, init prints a command for each agent CLI it finds.
+Installs the lapdog skill for Claude Code, Codex, and other coding agents, and
+adds one line to AGENTS.md (and CLAUDE.md, if needed) to run the Checks after
+each commit. An agent then writes lapdog.yml: in a terminal, init prints a
+command for each agent CLI it finds.
 
 Example:
   lapdog init`,

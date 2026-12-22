@@ -12,6 +12,37 @@ const SKILL_PATHS = [
 export const SETUP_PROMPT =
 	"Set up lapdog in this repository by reading .agents/skills/lapdog/SKILL.md and following its Set up a repo steps.";
 
+export const INSTRUCTION_LINE =
+	"After each commit on a PR branch, run `lapdog checks` through the project's package manager (for example `pnpm exec lapdog checks` or `npx lapdog checks`); see `.agents/skills/lapdog/SKILL.md`.";
+
+// AGENTS.md first: a CLAUDE.md that links to it then already has the line.
+const INSTRUCTION_FILES = [
+	{ name: "AGENTS.md", create: true },
+	// Claude Code reads only this one, which may pull AGENTS.md in with an import.
+	{ name: "CLAUDE.md", create: false, imports: /(^|\s)@(\.\/)?AGENTS\.md\b/ },
+];
+
+// Matched loosely, so a reworded or rewrapped line is not added a second time.
+const hasInstruction = (text: string) =>
+	text.includes("lapdog checks") &&
+	text.includes(".agents/skills/lapdog/SKILL.md");
+
+async function addInstruction(root: string, { files, print }: CommandPorts) {
+	for (const { name, create, imports } of INSTRUCTION_FILES) {
+		const path = join(root, name);
+		const text = await files.readFile(path, "utf8").catch((error) => {
+			if (error.code === "ENOENT") return undefined;
+			throw error;
+		});
+		if (text === undefined && !create) continue;
+		if (text && (hasInstruction(text) || imports?.test(text))) continue;
+		const eol = text?.includes("\r\n") ? "\r\n" : "\n";
+		const gap = text ? (text.endsWith("\n") ? eol : eol + eol) : "";
+		await files.writeText(path, `${text ?? ""}${gap}${INSTRUCTION_LINE}${eol}`);
+		print(`updated ${name}`);
+	}
+}
+
 async function installSkill(root: string, { files, git, print }: CommandPorts) {
 	const skill = await files.packagedSkill();
 	for (const path of SKILL_PATHS) {
@@ -46,6 +77,7 @@ export async function init(ports: CommandPorts) {
 		throw new Error("error: not a git repository; run git init first");
 	});
 	await installSkill(root, ports);
+	await addInstruction(root, ports);
 	// No terminal means a program is reading, even an agent nothing else recognizes.
 	const agent = !ports.isTTY || (await ports.isAgent());
 	ports.print(

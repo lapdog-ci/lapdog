@@ -28,6 +28,7 @@ The Runner needs `git` and `gh` on PATH. Checks run in the Author's normal shell
 $ lapdog init
 installed .claude/skills/lapdog/SKILL.md
 installed .agents/skills/lapdog/SKILL.md
+updated AGENTS.md
 
 Next, have a coding agent write lapdog.yml. Copy one of these:
 
@@ -35,6 +36,14 @@ Next, have a coding agent write lapdog.yml. Copy one of these:
 ```
 
 - It installs the skill for Claude Code, Codex, and other coding agents, in `.claude/skills/` and `.agents/skills/`, replacing an older copy.
+- It adds this line to `AGENTS.md` at the repository root, creating the file if needed, because agents always load it and may not open a skill on their own:
+
+  ```text
+  After each commit on a PR branch, run `lapdog checks` through the project's package manager (for example `pnpm exec lapdog checks` or `npx lapdog checks`); see `.agents/skills/lapdog/SKILL.md`.
+  ```
+
+- Claude Code reads `CLAUDE.md`, so an existing one gets the same line unless it imports `@AGENTS.md`. `init` never creates `CLAUDE.md`.
+- A file that already mentions both `lapdog checks` and `.agents/skills/lapdog/SKILL.md` is left as it is, so you can reword the line and rerun `init`. It prints `updated <file>` only for a file it changed.
 - It never writes `lapdog.yml`. The skill tells an agent how to choose the Checks.
 - In a terminal, it prints a command for each agent CLI on `PATH`: `claude`, `codex`, `cursor-agent`, `gemini`, `copilot`, `opencode`, `agy`, `auggie`, `devin`, `pi`, `droid`, `qwen`, `goose`, `kiro-cli`, `cline`, `grok`, `vibe`, `openhands`, `amp`, `kilo`, and `cn`. With none, it prints the prompt to paste.
 - Run by an agent, or with output that is not a terminal, it prints the prompt as the next step instead.

@@ -11,10 +11,12 @@ test("init installs the skill, writes no config, and instructs a caller with no 
 	onTestFinished(() => rmSync(root, { recursive: true, force: true }));
 	execFileSync("git", ["init", "-q"], { cwd: root });
 
-	const result = spawnSync(process.execPath, [bin, "init"], {
-		cwd: root,
-		encoding: "utf8",
-	});
+	const init = () =>
+		spawnSync(process.execPath, [bin, "init"], {
+			cwd: root,
+			encoding: "utf8",
+		});
+	const result = init();
 
 	expect(result.status, result.stderr).toBe(0);
 	expect(result.stdout).toContain("Next, do this now:");
@@ -25,4 +27,8 @@ test("init installs the skill, writes no config, and instructs a caller with no 
 			readFileSync(join(root, dir, "skills/lapdog/SKILL.md"), "utf8"),
 		).toBe(skill);
 	}
+	const agents = readFileSync(join(root, "AGENTS.md"), "utf8");
+	expect(agents).toContain("lapdog checks");
+	expect(init().stdout).not.toContain("updated");
+	expect(readFileSync(join(root, "AGENTS.md"), "utf8")).toBe(agents);
 });

@@ -1,12 +1,15 @@
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import type { CommandPorts } from "../lib/ports.js";
-import { init, SETUP_PROMPT } from "./init.js";
+import { INSTRUCTION_LINE, init, SETUP_PROMPT } from "./init.js";
 
 async function run(options: {
 	isTTY: boolean;
 	agent?: boolean;
 	installed?: string[];
+	repo?: Map<string, string>;
 }) {
+	const repo = options.repo ?? new Map<string, string>();
 	let out = "";
 	await init({
 		cwd: "/repo",
@@ -22,7 +25,14 @@ async function run(options: {
 		},
 		files: {
 			packagedSkill: async () => "skill",
-			writeText: async () => undefined,
+			readFile: (path: string) =>
+				repo.has(path)
+					? Promise.resolve(repo.get(path))
+					: Promise.reject(
+							Object.assign(new Error("missing"), { code: "ENOENT" }),
+						),
+			writeText: (path: string, text: string) =>
+				Promise.resolve(repo.set(path, text)),
 		},
 	} as unknown as CommandPorts);
 	return out;
@@ -48,4 +58,65 @@ describe("init", () => {
 			expect(out).not.toContain('claude "');
 		},
 	);
+});
+
+describe("init agent instructions", () => {
+	const agents = join("/repo", "AGENTS.md");
+	const claude = join("/repo", "CLAUDE.md");
+	const initIn = async (start: Record<string, string>) => {
+		const repo = new Map(Object.entries(start));
+		const out = await run({ isTTY: true, repo });
+		const updated = out.match(/^updated .*$/gm) ?? [];
+		return { repo, updated };
+	};
+
+	test("creates AGENTS.md and leaves a missing CLAUDE.md alone", async () => {
+		const { repo, updated } = await initIn({});
+		expect(repo.get(agents)).toBe(`${INSTRUCTION_LINE}\n`);
+		expect(repo.has(claude)).toBe(false);
+		expect(updated).toEqual(["updated AGENTS.md"]);
+	});
+
+	test.each([
+		["# Rules\n", `# Rules\n\n${INSTRUCTION_LINE}\n`],
+		["# Rules", `# Rules\n\n${INSTRUCTION_LINE}\n`],
+		["# Rules\r\n", `# Rules\r\n\r\n${INSTRUCTION_LINE}\r\n`],
+	])("appends to %j after a blank line", async (before, after) => {
+		const { repo, updated } = await initIn({
+			[agents]: before,
+			[claude]: before,
+		});
+		expect(repo.get(agents)).toBe(after);
+		expect(repo.get(claude)).toBe(after);
+		expect(updated).toEqual(["updated AGENTS.md", "updated CLAUDE.md"]);
+	});
+
+	test("changes nothing on a rerun", async () => {
+		const first = await initIn({ [claude]: "# Claude\n" });
+		const second = await initIn(Object.fromEntries(first.repo));
+		expect(second.repo).toEqual(first.repo);
+		expect(second.updated).toEqual([]);
+	});
+
+	test("keeps a line the user reworded", async () => {
+		const text =
+			"Run `lapdog checks`\nafter commits: .agents/skills/lapdog/SKILL.md\n";
+		const { repo, updated } = await initIn({ [agents]: text });
+		expect(repo.get(agents)).toBe(text);
+		expect(updated).toEqual([]);
+	});
+
+	test.each(["@AGENTS.md\n", "Rules: @./AGENTS.md\n"])(
+		"leaves a CLAUDE.md that imports AGENTS.md: %j",
+		async (text) => {
+			const { repo, updated } = await initIn({ [claude]: text });
+			expect(repo.get(claude)).toBe(text);
+			expect(updated).toEqual(["updated AGENTS.md"]);
+		},
+	);
+
+	test("appends to a CLAUDE.md that only mentions AGENTS.md", async () => {
+		const { repo } = await initIn({ [claude]: "See `@AGENTS.md`.\n" });
+		expect(repo.get(claude)).toContain(INSTRUCTION_LINE);
+	});
 });
