@@ -6,7 +6,7 @@ description: Runs a pull request's Checks on this machine with `lapdog checks`, 
 
 # lapdog
 
-`lapdog checks` pushes the current branch, runs every Check in `lapdog.yml`, and posts one Commit Status, `lapdog/<check>`, per Check to the pushed commit. It is installed as a dev dependency, so run it through the package manager: `pnpm exec lapdog checks` or `npx lapdog checks`.
+In a repo set up with `lapdog init`, a plain `git push` pushes the current branch to `origin`, runs every Check in `lapdog.yml`, and posts one Commit Status, `lapdog/<check>`, per Check to the pushed commit. If any Check fails, `git push` exits 1 and prints why (the commit stays on `origin`). You can also invoke the Runner directly through the package manager: `pnpm exec lapdog checks` or `npx lapdog checks`.
 
 `lapdog screens` screenshots every Storybook story at the PR's base and head commits and comments the changed ones on the PR. See [Show UI changes](#show-ui-changes).
 
@@ -17,23 +17,23 @@ Finish all of these after installing Lapdog, without waiting to be asked:
 1. Read `package.json` and every workflow in `.github/workflows` that runs on pull requests or pushes.
 2. Write `lapdog.yml` at the repository root, or complete the one already there. Add one Check for each command those jobs run to verify the code, including commands that are not `package.json` scripts. With no workflow, use the scripts that only verify, such as lint, type check, test, and build. Leave out dependency installs, and anything that cannot or should not run on this machine after each commit: deploys, publishes, and steps that need a CI secret. See [Add or change a Check](#add-or-change-a-check).
 3. Commit it with the other setup changes on a feature branch.
-4. Run `lapdog checks` and fix what fails until it exits 0.
+4. Run `git push` (or `lapdog checks`) and fix what fails until it exits 0.
 5. Tell the user which workflow commands you left without a Check, and why.
 
 ## Run after each commit
 
 ```sh
 git commit -am "Reject empty password"
-pnpm exec lapdog checks
+git push
 ```
 
-Exit 0 means every Check passed. Wait for the Run to finish: it exits once every Check has finished or hit its timeout.
+Use a plain `git push` — do not specify `origin` on a feature branch (the `pre-push` guard refuses `git push origin` so Checks aren't bypassed). Exit 0 means every Check passed. Wait for the push to finish: it exits once every Check has finished or hit its timeout.
 
 ## Fix a failed Check
 
-1. Read the failure preview on stdout, or the full log it names: `.git/lapdog/attachments/checks/<id>/<check>.log`.
+1. Read the failure preview in the output, or the full log it names: `.git/lapdog/attachments/checks/<id>/<check>.log`.
 2. Fix the code and commit. A new commit is a new SHA, so every Check runs again.
-3. Run `lapdog checks` again, or `lapdog checks --only <check>` to run that Check and the Checks it depends on.
+3. Run `git push` again, or `git push -o only=<check> -o force` (or `lapdog checks --only <check>`) to rerun a single Check and the Checks it depends on.
 
 ## Add or change a Check
 

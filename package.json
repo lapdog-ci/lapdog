@@ -9,7 +9,8 @@
 		"node": ">=22.12"
 	},
 	"bin": {
-		"lapdog": "bin/lapdog.js"
+		"lapdog": "bin/lapdog.js",
+		"git-remote-lapdog": "bin/git-remote-lapdog.js"
 	},
 	"files": [
 		"drizzle",

@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import type { CommandPorts } from "../lib/ports.js";
 import { AGENT_CLIS } from "./agent-clis.js";
+import { installPushGate } from "./push-gate.js";
 
 /** Claude Code reads .claude; Codex and other agents read .agents. */
 const SKILL_PATHS = [
@@ -13,7 +14,7 @@ export const SETUP_PROMPT =
 	"Set up lapdog in this repository by reading .agents/skills/lapdog/SKILL.md and following its Set up a repo steps.";
 
 export const INSTRUCTION_LINE =
-	"After each commit on a PR branch, run `lapdog checks` through the project's package manager (for example `pnpm exec lapdog checks` or `npx lapdog checks`); see `.agents/skills/lapdog/SKILL.md`.";
+	"After each commit on a PR branch, run `git push` so lapdog runs the Checks and posts Commit Statuses (or run `lapdog checks` directly); see `.agents/skills/lapdog/SKILL.md`.";
 
 // AGENTS.md first: a CLAUDE.md that links to it then already has the line.
 const INSTRUCTION_FILES = [
@@ -24,7 +25,7 @@ const INSTRUCTION_FILES = [
 
 // Matched loosely, so a reworded or rewrapped line is not added a second time.
 const hasInstruction = (text: string) =>
-	text.includes("lapdog checks") &&
+	(text.includes("lapdog checks") || text.includes("git push")) &&
 	text.includes(".agents/skills/lapdog/SKILL.md");
 
 async function addInstruction(root: string, { files, print }: CommandPorts) {
@@ -78,6 +79,7 @@ export async function init(ports: CommandPorts) {
 	});
 	await installSkill(root, ports);
 	await addInstruction(root, ports);
+	await installPushGate(root, ports);
 	// No terminal means a program is reading, even an agent nothing else recognizes.
 	const agent = !ports.isTTY || (await ports.isAgent());
 	ports.print(

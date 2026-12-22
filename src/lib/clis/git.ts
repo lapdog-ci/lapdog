@@ -1,7 +1,14 @@
-import { command, spawnTracked } from "./process.js";
+import process from "node:process";
+import { command, safeEnv, spawnTracked } from "./process.js";
 
-async function git(args: string[], cwd = process.cwd()): Promise<string> {
-	return (await command(["git", ...args], cwd)).stdout.trimEnd();
+async function git(
+	args: string[],
+	cwd = process.cwd(),
+	env?: NodeJS.ProcessEnv,
+): Promise<string> {
+	return (
+		await command(["git", ...args], cwd, undefined, env)
+	).stdout.trimEnd();
 }
 
 export function resolveGitDir(cwd: string): Promise<string> {
@@ -64,7 +71,68 @@ export async function pushBranch(
 	branch: string,
 	hasUpstream: boolean,
 ): Promise<void> {
-	await git(hasUpstream ? ["push"] : ["push", "-u", "origin", branch]);
+	await git(
+		hasUpstream ? ["push", "origin", branch] : ["push", "-u", "origin", branch],
+		process.cwd(),
+		safeEnv({ LAPDOG_ALLOW_ORIGIN_PUSH: "1" }),
+	);
+}
+
+export async function pushRefspec(
+	remote: string,
+	spec: string,
+	cwd: string,
+	signal?: AbortSignal,
+): Promise<{ code: number; stderr: string }> {
+	let stderr = "";
+	const outcome = await spawnTracked({
+		argv: ["git", "push", remote, spec],
+		cwd,
+		env: safeEnv({ LAPDOG_ALLOW_ORIGIN_PUSH: "1" }),
+		input: "ignore",
+		signal,
+		onData: (stream, chunk) => {
+			if (stream === "stderr") stderr += chunk.toString();
+		},
+		output: { stdout: process.stderr, stderr: process.stderr },
+	}).result;
+	signal?.throwIfAborted();
+	return { code: outcome.code ?? 1, stderr };
+}
+
+export async function setLocalConfig(
+	key: string,
+	value: string,
+	cwd: string,
+): Promise<void> {
+	await git(["config", "--local", key, value], cwd);
+}
+
+export async function getConfig(
+	key: string,
+	cwd: string,
+): Promise<string | undefined> {
+	try {
+		return await git(["config", "--get", key], cwd);
+	} catch {
+		return undefined;
+	}
+}
+
+export async function remoteHeadBranch(
+	remote: string,
+	cwd: string,
+): Promise<string | undefined> {
+	try {
+		const ref = await git(
+			["symbolic-ref", "--quiet", "--short", `refs/remotes/${remote}/HEAD`],
+			cwd,
+		);
+		const prefix = `${remote}/`;
+		return ref.startsWith(prefix) ? ref.slice(prefix.length) : ref;
+	} catch {
+		return undefined;
+	}
 }
 
 export function repositoryRoot(cwd: string): Promise<string> {

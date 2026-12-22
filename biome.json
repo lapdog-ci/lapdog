@@ -417,6 +417,7 @@
 				"e2e/github.e2e.test.ts",
 				"e2e/run.test.ts",
 				"e2e/init.test.ts",
+				"e2e/push-gate.test.ts",
 				"e2e/release.test.ts"
 			],
 			"linter": {

@@ -32,16 +32,18 @@ export type CommandPorts = ReturnType<typeof realPorts>;
 export function realPorts(
 	signal: AbortSignal,
 	onInterrupt: (handler: Interrupt) => void,
+	options?: { output?: "stdout" | "stderr" },
 ) {
 	const cwd = process.cwd();
+	const toStderr = options?.output === "stderr";
 	return {
 		cwd,
 		signal,
 		onInterrupt,
 		now: () => new Date(),
 		log: console.error,
-		print: console.log,
-		isTTY: process.stdout.isTTY === true,
+		print: toStderr ? console.error : console.log,
+		isTTY: (toStderr ? process.stderr.isTTY : process.stdout.isTTY) === true,
 		isAgent: async () => (await determineAgent()).isAgent,
 		onPath,
 		timestampedLog: (started: number) => (message: string) =>
