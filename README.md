@@ -39,7 +39,7 @@ bun add -D github:lapdog-ci/lapdog#v3.0.0
 bunx lapdog-ci init
 ```
 
-`lapdog-ci init` installs the skill and adds one line to `AGENTS.md` (and to `CLAUDE.md` if you have one that does not import it) telling agents to run `lapdog-ci checks` after each commit on a PR branch. It then prints a command that has your coding agent write `lapdog.yml`.
+`lapdog-ci init` installs the skill and adds one line to `AGENTS.md` (and to `CLAUDE.md` if you have one that does not import it) telling agents to run `lapdog-ci checks` after each commit on a PR branch. It then prints a command that has your coding agent write `lapdog.yml` and open a pull request with the setup.
 
 ```sh
 $ pnpm exec lapdog-ci --version   # or: npx lapdog-ci --version, bunx lapdog-ci --version

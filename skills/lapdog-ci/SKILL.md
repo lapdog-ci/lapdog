@@ -18,7 +18,17 @@ Finish all of these after installing Lapdog, without waiting to be asked:
 2. Write `lapdog.yml` at the repository root, or complete the one already there. Add one Check for each command those jobs run to verify the code, including commands that are not `package.json` scripts. With no workflow, use the scripts that only verify, such as lint, type check, test, and build. Leave out dependency installs, and anything that cannot or should not run on this machine after each commit: deploys, publishes, and steps that need a CI secret. See [Add or change a Check](#add-or-change-a-check).
 3. Commit it with the other setup changes on a feature branch.
 4. Run `git push` (or `lapdog-ci checks`) and fix what fails until it exits 0.
-5. Tell the user which workflow commands you left without a Check, and why.
+5. Open a pull request with `gh pr create --repo <owner>/<repo> --head <branch>`, taking `<owner>/<repo>` from `git config --get remote.origin.url`. Without `--repo`, `gh` targets a fork's parent. Pass this body with `--body-file`:
+
+   ```markdown
+   - Each `lapdog/<check>` status here ran on the author's own machine, not in cloud CI.
+   - It is posted with the author's own `gh` login.
+   - This is trust, not enforcement: anyone with write access can post any status.
+   - Keep cloud CI on the default branch.
+   - Merging adds Lapdog's setup. It changes no branch rule.
+   ```
+
+6. Give the user the pull request link, and tell them which workflow commands you left without a Check, and why.
 
 ## Run after each commit
 
