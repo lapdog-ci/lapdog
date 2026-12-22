@@ -330,7 +330,7 @@ describe("lapdog CLI contract: dependencies, run_if_changed, and copy", () => {
 		expect(result.status).toBe(0);
 		expect(result.stdout).toContain("0 Checks run on");
 		expect(result.stdout).toContain("no matching changes, reused");
-		expect(await readIfPresent(postLog)).toBe("");
+		expect(await readIfPresent(postLog)).not.toContain("context=lapdog/");
 	});
 
 	test("MC-29: every Check path-skipped posts success without all-already-passed", async () => {
@@ -350,7 +350,30 @@ describe("lapdog CLI contract: dependencies, run_if_changed, and copy", () => {
 		expect(result.stdout).toContain("no matching changes");
 		expect(result.stdout).not.toContain("already passed on");
 		const posts = await readFile(postLog, "utf8");
-		expect(posts.match(/state=success/g)?.length).toBe(2);
+		expect(posts.match(/state=success -f context=lapdog\//g)?.length).toBe(2);
+		expect(posts).toContain("state=success -f context=lapdog -f");
+	});
+
+	test("the lapdog status stays pending until every Check has run", async () => {
+		const repo = await makeRepo(
+			"checks:\n  - name: a\n    command: echo a\n  - name: b\n    command: echo b\n",
+		);
+		const postLog = join(
+			await mkdtemp(join(tmpdir(), "lapdog-gate-")),
+			"posts",
+		);
+		const gate = async () =>
+			(await readFile(postLog, "utf8"))
+				.match(/state=\w+ -f context=lapdog -f/g)
+				?.at(-1);
+		expect(
+			runChecks(repo, ["--only", "a"], { GH_POST_LOG: postLog }).status,
+		).toBe(0);
+		expect(await gate()).toBe("state=pending -f context=lapdog -f");
+		expect(
+			runChecks(repo, ["--only", "b"], { GH_POST_LOG: postLog }).status,
+		).toBe(0);
+		expect(await gate()).toBe("state=success -f context=lapdog -f");
 	});
 
 	test("MC-31: --only applies run_if_changed to a nonmatching selected Check", async () => {

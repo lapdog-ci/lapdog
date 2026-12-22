@@ -93,7 +93,7 @@ describe("lapdog CLI contract: logs, reuse, and --only", () => {
 		expect(second.stdout).toMatch(/unit +failed.*reused/);
 		expect(second.stdout).toContain("failed-test-output");
 		expect(second.stdout).toContain("blocked  depends on unit, reused");
-		expect(await readIfPresent(posts)).toBe("");
+		expect(await readIfPresent(posts)).not.toContain("context=lapdog/");
 		expect(await readIfPresent(api)).not.toContain(
 			`commits/${repo.sha}/status`,
 		);
@@ -200,7 +200,7 @@ describe("lapdog CLI contract: logs, reuse, and --only", () => {
 		expect(result.stdout).toContain(
 			`0 Checks run on ${repo.sha.slice(0, 7)}; 2 passed. --force runs them again`,
 		);
-		expect(await readIfPresent(postLog)).toBe("");
+		expect(await readIfPresent(postLog)).not.toContain("context=lapdog/");
 	});
 
 	test("MC-10: a positional argument is still an error", async () => {
@@ -269,7 +269,10 @@ describe("lapdog CLI contract: logs, reuse, and --only", () => {
 					expect(result.status, label).toBe(0);
 					expect(result.stdout, label).toContain("unit  passed");
 					expect(posts.match(/context=lapdog\/unit/g), label).toHaveLength(2); // one pending, one result — never two Runs
-					expect(posts.match(/state=pending/g), label).toHaveLength(1);
+					expect(
+						posts.match(/state=pending -f context=lapdog\//g),
+						label,
+					).toHaveLength(1);
 					expect(posts.match(/state=success/g), label).toHaveLength(1);
 					expect(trace.match(/ran-unit/g), label).toHaveLength(1);
 					expect(result.stdout, label).toContain("all 1 Checks passed");
@@ -286,7 +289,7 @@ describe("lapdog CLI contract: logs, reuse, and --only", () => {
 						`0 Checks run on ${sha.slice(0, 7)}; 1 passed. --force runs them again`,
 					);
 					expect(result.stdout, label).not.toContain("all 2");
-					expect(posts, label).toBe("");
+					expect(posts, label).not.toContain("context=lapdog/");
 					expect(trace, label).toBe("");
 				},
 			},

@@ -76,6 +76,10 @@ it("a Screens dry run cannot add image-free story headings to a later Checks com
 			createCLIStore: vi.fn(async () => store),
 			push: async () => undefined,
 			postStatus: async () => true,
+			gh: {
+				...ports.gh,
+				readStatuses: async () => new Map([["lapdog/unit", "success"]]),
+			},
 			changedFiles: async () => [".storybook/main.ts"],
 			log: vi.fn(),
 			print: vi.fn(),

@@ -50,7 +50,7 @@ Smaller decisions, easy to reverse:
 
 - **No Logs in GitHub:** A Commit Status carries only a state and a 140-character description. Reviewers see which check failed but not why; the Author re-runs locally to see the output.
 - **Author Token Scope:** Each Author's `gh` token must be allowed to write commit statuses (the classic `repo` scope, or fine-grained `Commit statuses: write`). The default `gh auth login` scopes already include this.
-- **No Branch Protection:** GitHub could require `lapdog/*` statuses in branch protection rules, but that list would live in GitHub settings and have to be kept in sync with `lapdog.yml` by hand. We don't use it. Commit Statuses are informational, so a PR can be merged with failing or missing checks; Main CI still verifies main.
+- **Branch Protection Is Opt-In:** Commit Statuses are informational unless a repo runs `lapdog-ci require`, which makes GitHub require the single `lapdog` status. Requiring each `lapdog/<check>` status would have to be kept in sync with `lapdog.yml` by hand.
 - **Trust Model:** Because execution occurs on developer machines rather than isolated cloud runners, this relies on team trust rather than cryptographic server enforcement. Any Author with write access can post any status.
 - **Main stays on GitHub CI:** We want main branch to be verified by a neutral authoritative CI. PRs are lower stake and agentically-run local CI is fine.
 - **Already-Tested Commits:** Without local ref caching, amending a commit message or rebasing produces a new SHA and requires re-running the local checks. For the same SHA, the runner queries the GitHub API first and skips checks that already have a `success` Commit Status; `--force` runs every check anyway.

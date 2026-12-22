@@ -191,8 +191,9 @@ describe("lapdog CLI contract: signals and interruption", () => {
 		try {
 			await waitUntil(
 				async () =>
-					((await readIfPresent(postLog)).match(/state=pending/g)?.length ??
-						0) === 2,
+					((await readIfPresent(postLog)).match(
+						/state=pending -f context=lapdog\//g,
+					)?.length ?? 0) === 2,
 			);
 			runner.child.kill("SIGTERM");
 			expect(await runner.exited).toBe(130);

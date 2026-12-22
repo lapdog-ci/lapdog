@@ -1,5 +1,11 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import {
+	appendFile,
+	mkdir,
+	mkdtemp,
+	readFile,
+	writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -205,5 +211,19 @@ describe("lapdog CLI contract: status posting and git env", () => {
 		);
 		expect(result.stdout).toContain("unit  passed");
 		expect(result.stdout).toContain("posted 1 Commit Status to");
+	});
+
+	test("a failure another Run posted keeps the lapdog status from passing", async () => {
+		const repo = await makeRepo();
+		expect(runChecks(repo).status).toBe(0);
+		await appendFile(
+			join(repo.fakeBin, `gh.${repo.sha}`),
+			'{"context":"lapdog/unit","state":"failure"}\n',
+		);
+		const postLog = join(repo.fakeBin, "posts");
+		expect(runChecks(repo, [], { GH_POST_LOG: postLog }).status).toBe(1);
+		expect(await readFile(postLog, "utf8")).toContain(
+			"state=failure -f context=lapdog -f",
+		);
 	});
 });

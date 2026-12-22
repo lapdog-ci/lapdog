@@ -106,6 +106,8 @@ posted 2 Commit Statuses to rin/parser 3f9c2ab; all 2 Checks passed, 2 not run
 
 Each runnable job becomes a Check (`lapdog/<workflow file>/<job id>`). Jobs that need secrets (other than `GITHUB_TOKEN`), macOS/Windows runners, or exclude forks are marked `not run` with their reason and post no Commit Status.
 
+To block merging until every Check passes, run `lapdog-ci require` once. It requires the `lapdog` status, which is green only when at least one Check exists and all of them passed on the commit. It covers Checks in `lapdog.yml`, not `--from-workflow` jobs.
+
 Checks are declared in `lapdog.yml` at the repository root, as a list:
 
 ```yaml
