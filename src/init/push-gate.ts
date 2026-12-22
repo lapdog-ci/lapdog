@@ -6,7 +6,7 @@ export const GUARD_START = "# lapdog:pre-push-guard:start";
 export const GUARD_END = "# lapdog:pre-push-guard:end";
 
 export const SHIM_SCRIPT = `#!/bin/sh
-# Installed by lapdog init. Delegates to the repo's local git-remote-lapdog.
+# Installed by lapdog-ci init. Delegates to the repo's local git-remote-lapdog.
 set -eu
 if [ -n "\${LAPDOG_REMOTE_HELPER:-}" ]; then
 \texec "$LAPDOG_REMOTE_HELPER" "$@"

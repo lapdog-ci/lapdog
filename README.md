@@ -15,7 +15,7 @@
 
 Your agents already ran the tests locally, yet the PR sits idle in a GitHub runner queue waiting to run them again.
 
-`lapdog` runs a pull request's checks on the Author's own machine instead and posts each result to GitHub as a Commit Status (`lapdog/<check>`). Your `main` branch keeps its normal cloud CI as the neutral authority.
+`lapdog-ci` runs a pull request's checks on the Author's own machine instead and posts each result to GitHub as a Commit Status (`lapdog/<check>`). Your `main` branch keeps its normal cloud CI as the neutral authority.
 
 Works with any repository that uses GitHub pull requests.
 
@@ -23,26 +23,26 @@ Works with any repository that uses GitHub pull requests.
 
 Requires [Node.js 22.12+](https://nodejs.org) and Git. Running checks and publishing screenshot reports also requires an authenticated [GitHub CLI](https://cli.github.com).
 
-Add it as a dev dependency, so the version is pinned in the project next to its `lapdog.yml`, then run `lapdog init`, which installs the `lapdog` skill that teaches your coding agent how to run it and tells it to do so after each commit:
+Add it as a dev dependency, so the version is pinned in the project next to its `lapdog.yml`, then run `lapdog-ci init`, which installs the `lapdog-ci` skill that teaches your coding agent how to run it and tells it to do so after each commit:
 
 ```sh
 # pnpm
 pnpm add -D github:lapdog-ci/lapdog#v2.1.0
-pnpm exec lapdog init
+pnpm exec lapdog-ci init
 
 # npm
 npm i -D github:lapdog-ci/lapdog#v2.1.0
-npx lapdog init
+npx lapdog-ci init
 
 # bun
 bun add -D github:lapdog-ci/lapdog#v2.1.0
-bunx lapdog init
+bunx lapdog-ci init
 ```
 
-`lapdog init` installs the skill and adds one line to `AGENTS.md` (and to `CLAUDE.md` if you have one that does not import it) telling agents to run `lapdog checks` after each commit on a PR branch. It then prints a command that has your coding agent write `lapdog.yml`.
+`lapdog-ci init` installs the skill and adds one line to `AGENTS.md` (and to `CLAUDE.md` if you have one that does not import it) telling agents to run `lapdog-ci checks` after each commit on a PR branch. It then prints a command that has your coding agent write `lapdog.yml`.
 
 ```sh
-$ pnpm exec lapdog --version   # or: npx lapdog --version, bunx lapdog --version
+$ pnpm exec lapdog-ci --version   # or: npx lapdog-ci --version, bunx lapdog-ci --version
 2.1.0
 ```
 
@@ -52,14 +52,14 @@ For one-off runs use `npx github:lapdog-ci/lapdog#v2.1.0 checks`, `pnpm dlx`, or
 
 ### Upgrading to 2.0
 
-Install the `lapdog` package and skill, rename your config to `lapdog.yml`, and update scripts to invoke `lapdog checks`. Use the `LAPDOG_` prefix for environment variables and update any required GitHub status checks to `lapdog/<check>`.
+Install the `lapdog-ci` package and skill, rename your config to `lapdog.yml`, and update scripts to invoke `lapdog-ci checks`. Use the `LAPDOG_` prefix for environment variables and update any required GitHub status checks to `lapdog/<check>`.
 
 ## Run checks
 
-Commit, then run `lapdog checks`.
+Commit, then run `lapdog-ci checks`.
 
 ```console
-$ lapdog checks
+$ lapdog-ci checks
 pushed feature/login to origin (3f9c2ab)
 lint       passed   4s
 typecheck  passed  11s
@@ -85,7 +85,7 @@ Each run: verify the working tree is clean, push the current branch, post a `pen
 Run a subset with `--only`; Checks you don't name are neither run nor posted, so their statuses from earlier Runs stand — but named Checks bring every Check they depend on:
 
 ```console
-$ lapdog checks --only unit
+$ lapdog-ci checks --only unit
 pushed feature/login to origin (3f9c2ab)
 unit  passed   7s
 
@@ -95,7 +95,7 @@ posted 1 Commit Status to 3f9c2ab; all 1 Checks passed
 In a repository without `lapdog.yml`, run its GitHub Actions workflow directly in Docker through [nektos/act](https://nektosact.com) (`>= 0.2.99`):
 
 ```console
-$ lapdog checks --from-workflow .github/workflows/ci.yml
+$ lapdog-ci checks --from-workflow .github/workflows/ci.yml
 ci.yml/lint        passed  41s
 ci.yml/test        passed  182s
 ci.yml/e2e         not run  needs secret DATABASE_URL
@@ -133,7 +133,7 @@ A Check whose dependency failed, timed out, or was itself blocked doesn't run: i
 Key design choices, one line each:
 
 - **Your `gh` token, no shared secret.** Statuses post through the Commit Statuses API with the login you already have; no GitHub App private key to distribute.
-- **Logs stay local, with optional cloud upload.** Full output always lives in `.git/lapdog/attachments/checks/`. When logged in with `lapdog auth login`, `lapdog checks` uploads the Run and logs unless `--no-upload` is passed. Automatic uploads from private repos require the lapdog GitHub App.
+- **Logs stay local, with optional cloud upload.** Full output always lives in `.git/lapdog/attachments/checks/`. When logged in with `lapdog-ci auth login`, `lapdog-ci checks` uploads the Run and logs unless `--no-upload` is passed. Automatic uploads from private repos require the lapdog GitHub App.
 - **Never force-pushes.** A rejected push is the Author's to resolve; nothing runs, nothing is posted.
 - **Idempotent.** Checks reuse their latest final result on the same commit, including failures. Use `--force` to retry, or `--only <names> --force` to retry a subset. Path filters still apply.
 - **Dependency-aware.** `depends_on` orders Checks; a failed dependency blocks its dependents (`blocked  depends on <names>`), and a Check that must run reruns its dependencies even if they already passed.
@@ -145,19 +145,19 @@ Full behavior — every option, the error table, exit codes — is specified in 
 
 ## Record a one-off command
 
-Run `lapdog run --name migrate -- pnpm db:migrate --dry-run` to store a local result. Run `lapdog run --name migrate` to reuse it, or `lapdog run --commit <ref> --name migrate --force` to replay it and compare outcomes. HEAD requires a clean tree. Use `--status` to publish the result to GitHub. When signed in, fresh runs also upload their record and output log unless `--no-upload` is passed.
+Run `lapdog-ci run --name migrate -- pnpm db:migrate --dry-run` to store a local result. Run `lapdog-ci run --name migrate` to reuse it, or `lapdog-ci run --commit <ref> --name migrate --force` to replay it and compare outcomes. HEAD requires a clean tree. Use `--status` to publish the result to GitHub. When signed in, fresh runs also upload their record and output log unless `--no-upload` is passed.
 
 ## Share a commit
 
 ```sh
-lapdog share                       # latest Checks, Runs, and Screens for HEAD
-lapdog share --commit 3f9c2ab --json
-lapdog share --force               # create a new link instead of reusing the live one
-lapdog share list
-lapdog share revoke Pf7
+lapdog-ci share                       # latest Checks, Runs, and Screens for HEAD
+lapdog-ci share --commit 3f9c2ab --json
+lapdog-ci share --force               # create a new link instead of reusing the live one
+lapdog-ci share list
+lapdog-ci share revoke Pf7
 ```
 
-The link shows the latest result of each Check, the latest command Run of each name, and the latest Screens comparison for the commit. Reruns uploaded to the same workspace appear on the same link. Signed in, `lapdog share` reuses your live link for the commit (keeping its expiry); pass `--force` to create a new link. Review logs and screenshots for secrets before sharing. Anyone with the link can open it. Private-repo links expire automatically; public-repo links never expire unless revoked.
+The link shows the latest result of each Check, the latest command Run of each name, and the latest Screens comparison for the commit. Reruns uploaded to the same workspace appear on the same link. Signed in, `lapdog-ci share` reuses your live link for the commit (keeping its expiry); pass `--force` to create a new link. Review logs and screenshots for secrets before sharing. Anyone with the link can open it. Private-repo links expire automatically; public-repo links never expire unless revoked.
 
 Signed out, you get a 72-hour link and a **private claim URL**. Keep the claim URL and JSON output to yourself. Anyone with the claim URL can delete the results or sign in to move them into their personal workspace for 30 days. Claiming keeps the view URL and includes your existing results for the same commit.
 
@@ -167,12 +167,12 @@ Signed in, links follow workspace retention. Use the URL or the prefix from `sha
 
 When signed in, publishing also links to a private hosted comparison with a highlighted diff, side-by-side images, and a slider. Use `--no-upload` to skip Lapdog Cloud and keep GitHub attachments.
 
-`lapdog screens` compares screenshots across committed Git revisions. Install Chromium once,
+`lapdog-ci screens` compares screenshots across committed Git revisions. Install Chromium once,
 then write a local Markdown report with before, after, and diff images.
 
 ```sh
-pnpm exec lapdog screens --install-browser
-pnpm exec lapdog screens --dry-run --out ./visual-diff-report
+pnpm exec lapdog-ci screens --install-browser
+pnpm exec lapdog-ci screens --dry-run --out ./visual-diff-report
 ```
 
 Use `--with-deps` during browser installation if Linux system libraries are
@@ -184,7 +184,7 @@ produce a static Storybook with `index.json` and `iframe.html`.
 For a pnpm workspace with Storybook under `apps/web`:
 
 ```sh
-pnpm exec lapdog screens --dry-run --out ./visual-diff-report \
+pnpm exec lapdog-ci screens --dry-run --out ./visual-diff-report \
   --storybook-config apps/web/.storybook \
   --storybook-output apps/web/dist/storybook \
   --install-command 'pnpm install --frozen-lockfile' \
@@ -195,7 +195,7 @@ To publish, push your branch, open a pull request, and rerun without
 `--dry-run`. The command uploads PNGs as native GitHub attachments and
 creates or updates a PR comment after all uploads succeed. Pass
 `--pr <number>` to choose the pull request explicitly. Run
-`lapdog screens --help` for all options.
+`lapdog-ci screens --help` for all options.
 
 Uploads require a credential with write access to the GitHub.com repository
 and permission to upload attachments. The default GitHub Actions

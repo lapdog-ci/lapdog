@@ -60,7 +60,7 @@ export async function checkDocker(): Promise<void> {
 		await command(["docker", "info"]);
 	} catch {
 		throw new Error(
-			"error: docker is required for --from-workflow; install and start Docker, then run lapdog checks --from-workflow",
+			"error: docker is required for --from-workflow; install and start Docker, then run lapdog-ci checks --from-workflow",
 		);
 	}
 }
@@ -72,7 +72,7 @@ export async function checkAct(minVersion = MIN_ACT_VERSION): Promise<string> {
 		output = `${res.stdout}\n${res.stderr}`.trim();
 	} catch {
 		throw new Error(
-			`error: act >= ${minVersion} is required for --from-workflow; install nektos/act (https://nektosact.com), then run lapdog checks --from-workflow`,
+			`error: act >= ${minVersion} is required for --from-workflow; install nektos/act (https://nektosact.com), then run lapdog-ci checks --from-workflow`,
 		);
 	}
 	if (!isVersionAtLeast(output, minVersion)) {

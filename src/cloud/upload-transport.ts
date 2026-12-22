@@ -184,7 +184,7 @@ export function classifyCloudError(
 	if (isUnauthenticatedError(error)) {
 		return new CloudStoreError(
 			"unauthenticated",
-			"lapdog login expired; run lapdog auth login",
+			"lapdog-ci login expired; run lapdog-ci auth login",
 			{ localLocation },
 		);
 	}

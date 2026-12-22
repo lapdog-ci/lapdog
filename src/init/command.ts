@@ -14,7 +14,7 @@ pre-push guard). An agent then writes lapdog.yml: in a terminal, init prints a
 command for each agent CLI it finds.
 
 Example:
-  lapdog init`,
+  lapdog-ci init`,
 		)
 		.action(() =>
 			invoke(async (ports) => {

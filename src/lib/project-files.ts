@@ -1,4 +1,4 @@
-// The files `lapdog init` writes in the user's repository.
+// The files `lapdog-ci init` writes in the user's repository.
 import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 

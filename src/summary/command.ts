@@ -13,7 +13,7 @@ export async function runSummary(
 	const records = await store.readCommit(sha);
 	if (records.checks.length === 0 && records.runs.length === 0) {
 		throw new Error(
-			`nothing recorded for ${sha.slice(0, 7)}; run lapdog checks first`,
+			`nothing recorded for ${sha.slice(0, 7)}; run lapdog-ci checks first`,
 		);
 	}
 	const checks = await commitChecks(sha, records, store);

@@ -60,16 +60,16 @@ export async function preflight(options: Options, ports: CommandPorts) {
 	if (!(repo && defaultBranch))
 		throw new Error("could not resolve GitHub repository");
 	if (!branch)
-		throw new Error("switch to a branch before running lapdog checks");
+		throw new Error("switch to a branch before running lapdog-ci checks");
 	if (branch === defaultBranch)
 		throw new Error(
-			`error: on default branch ${defaultBranch}; run git switch -c <branch>, then lapdog checks`,
+			`error: on default branch ${defaultBranch}; run git switch -c <branch>, then lapdog-ci checks`,
 		);
 	try {
 		await ports.gh.checkAuth();
 	} catch {
 		throw new Error(
-			"error: no GitHub token; run gh auth login, then lapdog checks",
+			"error: no GitHub token; run gh auth login, then lapdog-ci checks",
 		);
 	}
 	let checks: Check[];
@@ -88,7 +88,7 @@ export async function preflight(options: Options, ports: CommandPorts) {
 			await ports.requirePushed(repo, sha);
 		} catch {
 			throw new Error(
-				`error: ${sha.slice(0, 7)} is not on GitHub; run lapdog checks without --no-push`,
+				`error: ${sha.slice(0, 7)} is not on GitHub; run lapdog-ci checks without --no-push`,
 			);
 		}
 	}

@@ -92,7 +92,7 @@ describe("upload-transport", () => {
 			new ORPCError("UNAUTHENTICATED", { status: 401 }),
 		);
 		expect(unauth.code).toBe("unauthenticated");
-		expect(unauth.message).toContain("lapdog login expired");
+		expect(unauth.message).toContain("lapdog-ci login expired");
 
 		const generic = classifyCloudError(
 			new Error("offline"),

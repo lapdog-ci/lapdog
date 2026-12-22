@@ -169,7 +169,7 @@ async function installFakeAct(
 	await chmod(fakeAct, 0o755);
 }
 
-describe("lapdog checks --from-workflow (fake act)", () => {
+describe("lapdog-ci checks --from-workflow (fake act)", () => {
 	const sampleWorkflow = dedent`
 		name: CI
 		on:

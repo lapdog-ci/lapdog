@@ -1,10 +1,10 @@
-# `lapdog` Usage
+# `lapdog-ci` Usage
 
-The Author commits and runs `lapdog checks`. The Runner checks for a Clean Tree, pushes the current branch, runs every Check in `lapdog.yml`, and posts one Commit Status per Check to GitHub. While Checks run, each one shows as `pending` (`running…`) on GitHub; the result replaces it when the Check finishes. It exits 0 only if every Check passed.
+The Author commits and runs `lapdog-ci checks`. The Runner checks for a Clean Tree, pushes the current branch, runs every Check in `lapdog.yml`, and posts one Commit Status per Check to GitHub. While Checks run, each one shows as `pending` (`running…`) on GitHub; the result replaces it when the Check finishes. It exits 0 only if every Check passed.
 
 ```console
 $ git commit -m "Add login form"
-$ lapdog checks
+$ lapdog-ci checks
 ```
 
 ---
@@ -22,28 +22,28 @@ The Runner needs `git` and `gh` on PATH. Checks run in the Author's normal shell
 
 ---
 
-## `lapdog init`
+## `lapdog-ci init`
 
 ```console
-$ lapdog init
-installed .claude/skills/lapdog/SKILL.md
-installed .agents/skills/lapdog/SKILL.md
+$ lapdog-ci init
+installed .claude/skills/lapdog-ci/SKILL.md
+installed .agents/skills/lapdog-ci/SKILL.md
 updated AGENTS.md
 
 Next, have a coding agent write lapdog.yml. Copy one of these:
 
-  claude "Set up lapdog in this repository by reading .agents/skills/lapdog/SKILL.md and following its Set up a repo steps."
+  claude "Set up lapdog in this repository by reading .agents/skills/lapdog-ci/SKILL.md and following its Set up a repo steps."
 ```
 
 - It installs the skill for Claude Code, Codex, and other coding agents, in `.claude/skills/` and `.agents/skills/`, replacing an older copy.
 - It adds this line to `AGENTS.md` at the repository root, creating the file if needed, because agents always load it and may not open a skill on their own:
 
   ```text
-  After each commit on a PR branch, run `lapdog checks` through the project's package manager (for example `pnpm exec lapdog checks` or `npx lapdog checks`); see `.agents/skills/lapdog/SKILL.md`.
+  After each commit on a PR branch, run `lapdog-ci checks` through the project's package manager (for example `pnpm exec lapdog-ci checks` or `npx lapdog-ci checks`); see `.agents/skills/lapdog-ci/SKILL.md`.
   ```
 
 - Claude Code reads `CLAUDE.md`, so an existing one gets the same line unless it imports `@AGENTS.md`. `init` never creates `CLAUDE.md`.
-- A file that already mentions both `lapdog checks` and `.agents/skills/lapdog/SKILL.md` is left as it is, so you can reword the line and rerun `init`. It prints `updated <file>` only for a file it changed.
+- A file that already mentions both `lapdog-ci checks` and `.agents/skills/lapdog-ci/SKILL.md` is left as it is, so you can reword the line and rerun `init`. It prints `updated <file>` only for a file it changed.
 - It never writes `lapdog.yml`. The skill tells an agent how to choose the Checks.
 - In a terminal, it prints a command for each agent CLI on `PATH`: `claude`, `codex`, `cursor-agent`, `gemini`, `copilot`, `opencode`, `agy`, `auggie`, `devin`, `pi`, `droid`, `qwen`, `goose`, `kiro-cli`, `cline`, `grok`, `vibe`, `openhands`, `amp`, `kilo`, and `cn`. With none, it prints the prompt to paste.
 - Run by an agent, or with output that is not a terminal, it prints the prompt as the next step instead.
@@ -78,28 +78,28 @@ sqlite3 -readonly "$(git rev-parse --git-common-dir)/lapdog/lapdog.db" "
   order by c.created_at desc, c.id desc"
 ```
 
-## `lapdog run`
+## `lapdog-ci run`
 
 Record a one-off command, look up its result by commit and name, or repeat it with `--force`.
 
 ```console
-$ lapdog run --name migrate -- pnpm db:migrate --dry-run
+$ lapdog-ci run --name migrate -- pnpm db:migrate --dry-run
 migrate  passed  12s
 recorded 4ab31c2 for 3f9c2ab
-$ lapdog run --name migrate
+$ lapdog-ci run --name migrate
 migrate  passed  12s  reused 4ab31c2, 2h ago at 3f9c2ab
-$ lapdog run --commit 3f9c2ab --name migrate --force
+$ lapdog-ci run --commit 3f9c2ab --name migrate --force
 running migrate at 3f9c2ab in /tmp/lapdog-run-x1Yz
 migrate  passed  11s
 recorded 9c1e2f0 for 3f9c2ab
 matches 4ab31c2: passed
 ```
 
-`lapdog run [--commit <ref>] [--name <name>] [--force] [--status] [--no-upload] [--timeout <s>] [-- <argv...>]`
+`lapdog-ci run [--commit <ref>] [--name <name>] [--force] [--status] [--no-upload] [--timeout <s>] [-- <argv...>]`
 
 Running at HEAD requires a clean tree. A different commit runs in a temporary detached worktree with only committed files, so you may need to install dependencies. Without arguments, supply `--name` to look up the latest Record or replay its command with `--force`. With arguments, the name defaults to the command name and its arguments up to the first flag. Changing the arguments or repository-relative working directory runs a new command. `--force` compares the new outcome with the previous Record when one exists. Set environment variables and timeouts again when replaying.
 
-Records live in `.git/lapdog/lapdog.db` and include the command, commit, outcome, duration, and output log. Write extra files to `$LAPDOG_ATTACH_DIR` to collect them as Attachments. `--status` posts `lapdog/run/<name>` to GitHub. For a reused Record, it posts the final result once each time you request `--status`. When signed in (`lapdog auth login`), a fresh run also uploads its Record and output log (up to 10 MB) unless `--no-upload` is passed; a reused result is not uploaded. Upload failures warn on stderr and never change the exit code.
+Records live in `.git/lapdog/lapdog.db` and include the command, commit, outcome, duration, and output log. Write extra files to `$LAPDOG_ATTACH_DIR` to collect them as Attachments. `--status` posts `lapdog/run/<name>` to GitHub. For a reused Record, it posts the final result once each time you request `--status`. When signed in (`lapdog-ci auth login`), a fresh run also uploads its Record and output log (up to 10 MB) unless `--no-upload` is passed; a reused result is not uploaded. Upload failures warn on stderr and never change the exit code.
 
 The exit code follows the command. A timeout exits 124, and lapdog errors exit 2. Ctrl-C during execution exits 130, writes no Record, and changes a pending status to `error`.
 
@@ -141,7 +141,7 @@ Every Check's command, copied or not, runs with `LAPDOG_ROOT` set to the reposit
 An invalid file exits 1 with one line per problem, each naming its location and the fix:
 
 ```console
-$ lapdog checks
+$ lapdog-ci checks
 error: lapdog.yml is invalid
 checks[0].command: has no command; add one, e.g. command: pnpm test
 ```
@@ -149,7 +149,7 @@ checks[0].command: has no command; add one, e.g. command: pnpm test
 The v0.1.0 form — `checks` as a map of name to command — is no longer accepted:
 
 ```console
-$ lapdog checks
+$ lapdog-ci checks
 error: lapdog.yml: checks must be a list; see usage.md for the list form
 ```
 
@@ -159,13 +159,13 @@ error: lapdog.yml: checks must be a list; see usage.md for the list form
 
 - **stdout:** one line per Check — passed, failed, skipped, or blocked — a preview of each failed Check's output, and a totals line. The line shapes are stable: new fields may be added, and existing ones are never renamed or removed.
 - **stderr:** progress (`pushing…`, `running unit…`) and errors.
-- **Logs:** every Check's full output is saved to `.git/lapdog/attachments/checks/<id>/<check>.log` and is never committed. When logged in (`lapdog auth login`), `lapdog checks` also uploads the Run and its logs (kept for 30 days, up to 10 MB per log) unless `--no-upload` is passed.
+- **Logs:** every Check's full output is saved to `.git/lapdog/attachments/checks/<id>/<check>.log` and is never committed. When logged in (`lapdog-ci auth login`), `lapdog-ci checks` also uploads the Run and its logs (kept for 30 days, up to 10 MB per log) unless `--no-upload` is passed.
 
 The Runner never prompts. If `git push` would ask for credentials, it fails at once with an error instead.
 
 ---
 
-## One `lapdog checks` Run at a time
+## One `lapdog-ci checks` Run at a time
 
 The Runner takes a file lock before a Run starts and holds it until the Run exits, so two Runs — for example from two worktrees of the same repository — never overlap. A second Run prints `another lapdog Run holds <path>; waiting…` on stderr and starts when the first finishes.
 
@@ -175,10 +175,10 @@ The lock is an advisory `flock` on `~/.cache/lapdog.lock`. `$LAPDOG_LOCK` moves 
 
 ## Run from a GitHub Actions workflow
 
-`lapdog checks --from-workflow <path>` runs a repository's own GitHub Actions workflow in Docker through [nektos/act](https://nektosact.com) (`>= 0.2.99`), with no `lapdog.yml`.
+`lapdog-ci checks --from-workflow <path>` runs a repository's own GitHub Actions workflow in Docker through [nektos/act](https://nektosact.com) (`>= 0.2.99`), with no `lapdog.yml`.
 
 ```console
-$ lapdog checks --from-workflow .github/workflows/ci.yml
+$ lapdog-ci checks --from-workflow .github/workflows/ci.yml
 pulling catthehacker/ubuntu:act-latest (first run only)
 ci.yml/lint        passed  41s
 ci.yml/test        passed  182s
@@ -192,7 +192,7 @@ posted 3 Commit Statuses to rin/parser a41e0d7; all 3 Checks passed, 2 not run
 - **Preflight:** requires a Clean Tree, `gh` auth, `docker info`, and `act >= 0.2.99`. Missing `docker` or `act` exits 1 with an install hint before pushing or posting. Required Docker images (`catthehacker/ubuntu:act-latest` and any `services:`/`container:` images) are pulled before any Check starts.
 - **Scan:** lapdog parses the workflow YAML before running `act`. Jobs that use macOS or Windows runners (directly, in an array, or via a matrix), reference `secrets.X` other than `GITHUB_TOKEN`, exclude forks in `if:`, or `needs:` a Not Run job are marked `not run` with a reason and removed from the trimmed workflow copy.
 - **Naming:** runnable jobs are named `<workflow file>/<job id>` and post `lapdog/<workflow file>/<job id>`. Logs go to `.git/lapdog/attachments/checks/<id>/<workflow file>/<job id>.log`.
-- **Not Run:** Not Run jobs post no Commit Status and do not change the exit code. Their reasons are saved locally and shown in PR comments and `lapdog share --markdown`.
+- **Not Run:** Not Run jobs post no Commit Status and do not change the exit code. Their reasons are saved locally and shown in PR comments and `lapdog-ci share --markdown`.
 - **Single act process:** one `act` process runs all planned jobs against a trimmed copy of the workflow in `/tmp/lapdog/<repo>` (deleted after the Run), with `--container-daemon-socket -` and no `GITHUB_TOKEN`. `--jobs` maps to `act --concurrent-jobs`, `--only` and reuse work identically to `lapdog.yml`, and jobs without `timeout-minutes` default to 30 minutes.
 
 ---
@@ -202,7 +202,7 @@ posted 3 Commit Statuses to rin/parser a41e0d7; all 3 Checks passed, 2 not run
 The Runner pushes first, then posts a `pending` Commit Status (`running…`) for every Check about to run — so the PR shows the Run in progress — then runs the Checks — a Check with `depends_on` starts once its dependencies have passed; independent Checks run in parallel, all of them at once by default, or up to the `jobs` value in `lapdog.yml` or `--jobs N` at a time — and posts every result, even after one fails. Check lines print in `lapdog.yml` list order once every Check has finished, so stdout stays stable while Checks interleave; live progress (`running lint…`) goes to stderr. The samples below show stdout and stderr together, as a terminal does.
 
 ```console
-$ lapdog checks
+$ lapdog-ci checks
 pushed feature/login to origin (3f9c2ab)
 lint       passed   4s
 typecheck  passed  11s
@@ -239,7 +239,7 @@ Reviewers see only pass/fail.
 A Check whose dependency failed, timed out, or was itself blocked doesn't run. Its line names every direct dependency that did not pass, in `depends_on` order:
 
 ```console
-$ lapdog checks
+$ lapdog-ci checks
 pushed feature/login to origin (3f9c2ab)
 lint       passed   4s
 typecheck  passed  11s
@@ -266,7 +266,7 @@ A new commit is a new SHA, so every Check runs again.
 
 ```console
 $ git commit -am "Reject empty password"
-$ lapdog checks
+$ lapdog-ci checks
 pushed feature/login to origin (8d41e07)
 lint       passed   4s
 typecheck  passed  10s
@@ -283,7 +283,7 @@ Signed in, `checks` and `run` look for earlier results in your Workspace’s Clo
 Lapdog reuses the latest passing, failed, timed-out, or path-skipped result for each `lapdog/<check>` context on this commit. A blocked result is reusable while all named dependencies are still failed or blocked and none is scheduled to run. Pending and interrupted Checks and Checks with runner errors run again.
 
 ```console
-$ lapdog checks
+$ lapdog-ci checks
 lint   passed  4s  reused, 2h ago by sam
 unit   failed  7s  exit 1, reused, 2h ago by sam
 build  blocked  depends on unit, reused
@@ -298,10 +298,10 @@ Use `--force` to rerun selected Checks. Path filters still apply.
 
 ## Run a subset of Checks
 
-`--only` takes a comma-separated list of Check names and runs only those Checks plus every Check they depend on, transitively. Preflight and the push are unchanged. A Check that is not selected is neither run nor posted: its Commit Status from an earlier Run, if any, stands. Result reuse applies to the selected Checks, and `--force` combines with `--only` (`lapdog checks --only unit --force`). One exception: when a selected Check must run, its dependencies rerun even if they already passed on this SHA — their build output may not exist in this working tree.
+`--only` takes a comma-separated list of Check names and runs only those Checks plus every Check they depend on, transitively. Preflight and the push are unchanged. A Check that is not selected is neither run nor posted: its Commit Status from an earlier Run, if any, stands. Result reuse applies to the selected Checks, and `--force` combines with `--only` (`lapdog-ci checks --only unit --force`). One exception: when a selected Check must run, its dependencies rerun even if they already passed on this SHA — their build output may not exist in this working tree.
 
 ```console
-$ lapdog checks --only unit
+$ lapdog-ci checks --only unit
 pushed feature/login to origin (3f9c2ab)
 unit  passed   7s
 
@@ -311,7 +311,7 @@ posted 1 Commit Status to 3f9c2ab; all 1 Checks passed
 The totals line and the posted-statuses line count only the selected Checks, not the whole config:
 
 ```console
-$ lapdog checks --only lint,unit
+$ lapdog-ci checks --only lint,unit
 pushed feature/login to origin (3f9c2ab)
 lint  passed   2s  reused
 unit  failed   7s  exit 1
@@ -322,7 +322,7 @@ posted 1 Commit Status to 3f9c2ab; 1 of 2 Checks failed
 If every named Check already passed on this commit, nothing runs and the Runner exits 0:
 
 ```console
-$ lapdog checks --only lint,unit
+$ lapdog-ci checks --only lint,unit
 feature/login already up to date on origin (3f9c2ab)
 0 Checks run on 3f9c2ab; 2 passed. --force runs them again
 ```
@@ -331,7 +331,7 @@ feature/login already up to date on origin (3f9c2ab)
 
 ## Interrupting a Run
 
-Ctrl-C (SIGINT), SIGTERM, or SIGHUP kills the running Checks and posts an `error` Commit Status with description `interrupted` for each unfinished Check whose pending status was posted. Completed Checks receive their final result. A signal during final posting lets those posts finish. In each case the Runner exits 130. SIGKILL, a crash, or power loss cannot post `interrupted`, so a Check stays `running…` on GitHub; run `lapdog checks` again to rerun it. Never post Commit Statuses by hand.
+Ctrl-C (SIGINT), SIGTERM, or SIGHUP kills the running Checks and posts an `error` Commit Status with description `interrupted` for each unfinished Check whose pending status was posted. Completed Checks receive their final result. A signal during final posting lets those posts finish. In each case the Runner exits 130. SIGKILL, a crash, or power loss cannot post `interrupted`, so a Check stays `running…` on GitHub; run `lapdog-ci checks` again to rerun it. Never post Commit Statuses by hand.
 
 See the [Run rules](run-rules.md) for the order in which selection, skips, dependencies, and status posts are applied.
 
@@ -341,26 +341,26 @@ See the [Run rules](run-rules.md) for the order in which selection, skips, depen
 
 Each error is one line naming what failed, followed by the command that fixes it. Nothing is pushed, run, or posted when the Runner refuses to start.
 
-| Situation                           | Error                                                                                                        | Exit      |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------- |
-| Not a Clean Tree                    | `error: 2 uncommitted changes (src/login.ts, notes.txt); run git commit or git stash, then lapdog checks`    | 1         |
-| On the default branch               | `error: on default branch main; run git switch -c <branch>, then lapdog checks`                              | 1         |
-| Push rejected                       | `error: push of feature/login rejected, origin has newer commits; run git pull --rebase, then lapdog checks` | 1         |
-| Push needs credentials              | `error: push to origin needs credentials; run gh auth setup-git, then lapdog checks`                         | 1         |
-| `--no-push`, commit not on GitHub   | `error: 3f9c2ab is not on GitHub; run lapdog checks without --no-push`                                       | 1         |
-| No GitHub token                     | `error: no GitHub token; run gh auth login, then lapdog checks`                                              | 1         |
-| Invalid `lapdog.yml`                | `error: lapdog.yml is invalid`<br>`checks[0].command: has no command; add one, e.g. command: pnpm test`      | 1         |
-| `lapdog.yml` in the v0.1.0 map form | `error: lapdog.yml: checks must be a list; see usage.md for the list form`                                   | 1         |
-| Unknown option                      | `error: unknown option '--forse'`                                                                            | 2         |
-| Unknown `--only` name               | `error: unknown Check "verfy" for --only; Checks: lint, audit, verify, build, browser-smoke`                 | 2         |
-| Invalid `--jobs` value              | `error: invalid value "0" for --jobs; use a positive integer, such as --jobs 4`                              | 2         |
-| `--lock` without a path             | `error: option '--lock <path>' argument missing`                                                             | 2         |
-| `--lock` with `--no-lock`           | `error: use --no-lock or --lock, not both`                                                                   | 2         |
-| Lock folder not writable            | `error: cannot create the folder for the lock file <path>; set --lock or LAPDOG_LOCK to a writable path`     | 1         |
-| Extra argument                      | `error: too many arguments for 'checks'. Expected 0 arguments but got 1: unit.`                              | 2         |
-| Upload login expired (401)          | `warning: lapdog login expired; run lapdog auth login to upload logs` (stderr)                               | unchanged |
-| Upload failed                       | `warning: could not upload logs (<reason>); local logs: <paths>` (stderr)                                    | unchanged |
-| One or more log PUTs failed         | `warning: could not upload logs for <checks>; local logs: <paths>` (stderr)                                  | unchanged |
+| Situation                           | Error                                                                                                           | Exit      |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------- |
+| Not a Clean Tree                    | `error: 2 uncommitted changes (src/login.ts, notes.txt); run git commit or git stash, then lapdog-ci checks`    | 1         |
+| On the default branch               | `error: on default branch main; run git switch -c <branch>, then lapdog-ci checks`                              | 1         |
+| Push rejected                       | `error: push of feature/login rejected, origin has newer commits; run git pull --rebase, then lapdog-ci checks` | 1         |
+| Push needs credentials              | `error: push to origin needs credentials; run gh auth setup-git, then lapdog-ci checks`                         | 1         |
+| `--no-push`, commit not on GitHub   | `error: 3f9c2ab is not on GitHub; run lapdog-ci checks without --no-push`                                       | 1         |
+| No GitHub token                     | `error: no GitHub token; run gh auth login, then lapdog-ci checks`                                              | 1         |
+| Invalid `lapdog.yml`                | `error: lapdog.yml is invalid`<br>`checks[0].command: has no command; add one, e.g. command: pnpm test`         | 1         |
+| `lapdog.yml` in the v0.1.0 map form | `error: lapdog.yml: checks must be a list; see usage.md for the list form`                                      | 1         |
+| Unknown option                      | `error: unknown option '--forse'`                                                                               | 2         |
+| Unknown `--only` name               | `error: unknown Check "verfy" for --only; Checks: lint, audit, verify, build, browser-smoke`                    | 2         |
+| Invalid `--jobs` value              | `error: invalid value "0" for --jobs; use a positive integer, such as --jobs 4`                                 | 2         |
+| `--lock` without a path             | `error: option '--lock <path>' argument missing`                                                                | 2         |
+| `--lock` with `--no-lock`           | `error: use --no-lock or --lock, not both`                                                                      | 2         |
+| Lock folder not writable            | `error: cannot create the folder for the lock file <path>; set --lock or LAPDOG_LOCK to a writable path`        | 1         |
+| Extra argument                      | `error: too many arguments for 'checks'. Expected 0 arguments but got 1: unit.`                                 | 2         |
+| Upload login expired (401)          | `warning: lapdog-ci login expired; run lapdog-ci auth login to upload logs` (stderr)                            | unchanged |
+| Upload failed                       | `warning: could not upload logs (<reason>); local logs: <paths>` (stderr)                                       | unchanged |
+| One or more log PUTs failed         | `warning: could not upload logs for <checks>; local logs: <paths>` (stderr)                                     | unchanged |
 
 The Runner never force-pushes. A rejected push is the Author's to resolve.
 
@@ -379,11 +379,11 @@ No PR is needed. Commit Statuses attach to the commit and appear once a PR is op
 
 ---
 
-## `lapdog checks --help`
+## `lapdog-ci checks --help`
 
 ```console
-$ lapdog checks --help
-Usage: lapdog checks [options]
+$ lapdog-ci checks --help
+Usage: lapdog-ci checks [options]
 
 Push the current branch, run every Check in lapdog.yml (or a GitHub Actions
 workflow with --from-workflow), and post one Commit Status (lapdog/<check>)
@@ -415,13 +415,13 @@ Options:
   -h, --help              print this help
 
 Examples:
-  lapdog checks                                          run after each commit
-  lapdog checks --from-workflow .github/workflows/ci.yml run a GitHub Actions workflow via act
-  lapdog checks --force                                  re-run everything, e.g. to rule out a flaky pass
-  lapdog checks --only unit                              run one Check, e.g. after fixing a failure
-  lapdog checks --no-push                                the commit was already pushed some other way
-  lapdog checks --jobs 1                                 run Checks one at a time, e.g. if they conflict
-  lapdog checks --no-lock                                don't wait for another Run to finish
+  lapdog-ci checks                                          run after each commit
+  lapdog-ci checks --from-workflow .github/workflows/ci.yml run a GitHub Actions workflow via act
+  lapdog-ci checks --force                                  re-run everything, e.g. to rule out a flaky pass
+  lapdog-ci checks --only unit                              run one Check, e.g. after fixing a failure
+  lapdog-ci checks --no-push                                the commit was already pushed some other way
+  lapdog-ci checks --jobs 1                                 run Checks one at a time, e.g. if they conflict
+  lapdog-ci checks --no-lock                                don't wait for another Run to finish
 
 Exit codes:
   0    every Check passed, was path-skipped, or was not run
@@ -431,7 +431,7 @@ Exit codes:
        unfinished ones post error/interrupted
 ```
 
-`lapdog --version` prints only the version.
+`lapdog-ci --version` prints only the version.
 
 ---
 
@@ -442,16 +442,16 @@ Exit codes:
 
 ## Storybook screenshots
 
-Run `lapdog screens` on a pushed PR branch to compare committed revisions and publish PNGs to GitHub. When signed in, Lapdog also uploads the report and screenshots to your personal workspace and links the interactive comparison in the comment. Only you can open that view. Screenshots expire after 30 days. Images over 10 MB are skipped for cloud upload. Cloud upload failures leave GitHub publishing enabled.
+Run `lapdog-ci screens` on a pushed PR branch to compare committed revisions and publish PNGs to GitHub. When signed in, Lapdog also uploads the report and screenshots to your personal workspace and links the interactive comparison in the comment. Only you can open that view. Screenshots expire after 30 days. Images over 10 MB are skipped for cloud upload. Cloud upload failures leave GitHub publishing enabled.
 
 Use `--no-upload` to publish only to GitHub. Use `--dry-run` to write a local report without fetching or publishing. The default dry-run base uses the local `origin/main` tracking ref. Pass `--base <ref>` to choose another revision.
 
 ---
 
-## `lapdog share`
+## `lapdog-ci share`
 
 Share the latest Checks, command Runs, and Screens for a commit with a link.
 
-`lapdog share [--commit <ref>] [--force] [--json | --markdown]`
+`lapdog-ci share [--commit <ref>] [--force] [--json | --markdown]`
 
-When signed in, `lapdog share` reuses your live Share for the same Workspace, repo, and commit, keeping its expiry, and uploads anything the Workspace still lacks. Pass `--force` to create a new link. Signed out, every call creates a new 72-hour Temporary Link and prints a private claim URL. Use `lapdog share list` and `lapdog share revoke <link>` to manage signed-in links.
+When signed in, `lapdog-ci share` reuses your live Share for the same Workspace, repo, and commit, keeping its expiry, and uploads anything the Workspace still lacks. Pass `--force` to create a new link. Signed out, every call creates a new 72-hour Temporary Link and prints a private claim URL. Use `lapdog-ci share list` and `lapdog-ci share revoke <link>` to manage signed-in links.

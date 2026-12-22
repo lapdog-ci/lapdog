@@ -132,7 +132,7 @@ function shareError(error: unknown) {
 		(error instanceof ORPCError && error.status === 401) ||
 		(error instanceof CloudStoreError && error.code === "unauthenticated")
 	) {
-		return "lapdog login expired; run lapdog auth login";
+		return "lapdog-ci login expired; run lapdog-ci auth login";
 	}
 	return error instanceof Refused || error instanceof LocalError
 		? error.message
@@ -142,7 +142,7 @@ function shareError(error: unknown) {
 async function manage(ports: CommandPorts, value?: string) {
 	const apiUrl = ports.auth.resolveApiUrl();
 	const auth = await ports.auth.resolveToken(apiUrl);
-	if (!auth) throw new Refused("sign in with lapdog auth login first");
+	if (!auth) throw new Refused("sign in with lapdog-ci auth login first");
 	const { shares } = ports.createCloudClient({ apiUrl, token: auth.token });
 	const links = await shares.list();
 	if (value === undefined) {
@@ -287,7 +287,7 @@ export async function publish(
 	const { shares } = ports.createCloudClient({ apiUrl, token: auth?.token });
 	const short = commit.slice(0, 7);
 	const empty = new Refused(
-		`nothing recorded for ${short}; run lapdog checks first`,
+		`nothing recorded for ${short}; run lapdog-ci checks first`,
 	);
 
 	let localReadDone = false;

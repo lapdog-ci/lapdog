@@ -26,10 +26,10 @@ test("init installs the skill, push gate, writes no config, and instructs a call
 	expect(result.status, result.stderr).toBe(0);
 	expect(result.stdout).toContain("Next, do this now:");
 	expect(existsSync(join(root, "lapdog.yml"))).toBe(false);
-	const skill = readFileSync("skills/lapdog/SKILL.md", "utf8");
+	const skill = readFileSync("skills/lapdog-ci/SKILL.md", "utf8");
 	for (const dir of [".claude", ".agents"]) {
 		expect(
-			readFileSync(join(root, dir, "skills/lapdog/SKILL.md"), "utf8"),
+			readFileSync(join(root, dir, "skills/lapdog-ci/SKILL.md"), "utf8"),
 		).toBe(skill);
 	}
 	const agents = readFileSync(join(root, "AGENTS.md"), "utf8");

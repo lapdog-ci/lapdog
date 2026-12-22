@@ -161,7 +161,7 @@ describe("init agent instructions", () => {
 
 	test("keeps a line the user reworded", async () => {
 		const text =
-			"Run `lapdog checks`\nafter commits: .agents/skills/lapdog/SKILL.md\n";
+			"Run `lapdog-ci checks`\nafter commits: .agents/skills/lapdog-ci/SKILL.md\n";
 		const { repo, updated } = await initIn({ [agents]: text });
 		expect(repo.get(agents)).toBe(text);
 		expect(updated).toEqual([]);
