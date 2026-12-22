@@ -5,7 +5,7 @@
 # Lapdog
 
 [![CI](https://github.com/lapdog-ci/lapdog/actions/workflows/ci.yml/badge.svg)](https://github.com/lapdog-ci/lapdog/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v2.1.0-blue)](https://github.com/lapdog-ci/lapdog/releases)
+[![Release](https://img.shields.io/badge/release-v3.0.0-blue)](https://github.com/lapdog-ci/lapdog/releases)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.12-brightgreen)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -27,15 +27,15 @@ Add it as a dev dependency, so the version is pinned in the project next to its 
 
 ```sh
 # pnpm
-pnpm add -D github:lapdog-ci/lapdog#v2.1.0
+pnpm add -D github:lapdog-ci/lapdog#v3.0.0
 pnpm exec lapdog-ci init
 
 # npm
-npm i -D github:lapdog-ci/lapdog#v2.1.0
+npm i -D github:lapdog-ci/lapdog#v3.0.0
 npx lapdog-ci init
 
 # bun
-bun add -D github:lapdog-ci/lapdog#v2.1.0
+bun add -D github:lapdog-ci/lapdog#v3.0.0
 bunx lapdog-ci init
 ```
 
@@ -43,10 +43,10 @@ bunx lapdog-ci init
 
 ```sh
 $ pnpm exec lapdog-ci --version   # or: npx lapdog-ci --version, bunx lapdog-ci --version
-2.1.0
+3.0.0
 ```
 
-For one-off runs use `npx github:lapdog-ci/lapdog#v2.1.0 checks`, `pnpm dlx`, or `bunx`; pin a tag for repeatability, because `pnpm dlx` and `bunx` cache the moving `#release` ref.
+For one-off runs use `npx github:lapdog-ci/lapdog#v3.0.0 checks`, `pnpm dlx`, or `bunx`; pin a tag for repeatability, because `pnpm dlx` and `bunx` cache the moving `#release` ref.
 
 `main` carries source only; installs come from the [`release`](https://github.com/lapdog-ci/lapdog/tree/release) branch and its tags.
 

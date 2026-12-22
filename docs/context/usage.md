@@ -12,7 +12,7 @@ $ lapdog-ci checks
 ## Install
 
 ```console
-$ pnpm add -D github:lapdog-ci/lapdog#v2.0.0
+$ pnpm add -D github:lapdog-ci/lapdog#v3.0.0
 $ pnpm add -D github:lapdog-ci/lapdog#release
 ```
 
