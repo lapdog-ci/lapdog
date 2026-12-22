@@ -34,10 +34,10 @@ describe("lapdog CLI contract: status posting and git env", () => {
 		expect(result.stdout).toMatch(/^done +passed.*reused/m);
 		const traceText = await readFile(trace, "utf8");
 		expect(traceText).toContain(
-			"-f state=pending -f context=lapdog/one -f description=running…",
+			"-f state=pending -f context=lapdog/one -f description=running… -f target_url=https://lapdog.globalunderdog.com/status",
 		);
 		expect(traceText).toContain(
-			"-f state=pending -f context=lapdog/two -f description=running…",
+			"-f state=pending -f context=lapdog/two -f description=running… -f target_url=https://lapdog.globalunderdog.com/status",
 		);
 		// No pending for the Check that is not about to run.
 		expect(traceText).not.toContain("lapdog/done");
@@ -54,7 +54,7 @@ describe("lapdog CLI contract: status posting and git env", () => {
 			traceText.indexOf("ran-two"),
 		);
 		expect(traceText).toContain(
-			"-f state=success -f context=lapdog/one -f description=passed in 1s",
+			"-f state=success -f context=lapdog/one -f description=passed in 1s -f target_url=https://lapdog.globalunderdog.com/status",
 		);
 	});
 
