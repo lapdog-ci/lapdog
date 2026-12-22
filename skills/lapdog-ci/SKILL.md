@@ -6,7 +6,7 @@ description: Runs a pull request's Checks on this machine with `lapdog-ci checks
 
 # lapdog
 
-In a repo set up with `lapdog-ci init`, a plain `git push` pushes the current branch to `origin`, runs every Check in `lapdog.yml`, and posts one Commit Status, `lapdog/<check>`, per Check to the pushed commit. If any Check fails, `git push` exits 1 and prints why (the commit stays on `origin`). You can also invoke the Runner directly through the package manager: `pnpm exec lapdog-ci checks` or `npx lapdog-ci checks`.
+In a repo set up with `lapdog-ci init`, a plain `git push` pushes the current branch to `origin`, runs every Check in `lapdog.yml`, and posts one Commit Status, `lapdog/<check>`, per Check to the pushed commit. If any Check fails, `git push` exits 1 and prints why (the commit stays on `origin`). You can also invoke the Runner directly through the package manager: `pnpm exec lapdog-ci checks` or `npx --no -- lapdog-ci checks`.
 
 `lapdog-ci screens` screenshots every Storybook story at the PR's base and head commits and comments the changed ones on the PR. See [Show UI changes](#show-ui-changes).
 
