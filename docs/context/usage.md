@@ -39,7 +39,7 @@ Next, have a coding agent write lapdog.yml. Copy one of these:
 - It adds this line to `AGENTS.md` at the repository root, creating the file if needed, because agents always load it and may not open a skill on their own:
 
   ```text
-  After each commit on a PR branch, run `lapdog-ci checks` through the project's package manager (for example `pnpm exec lapdog-ci checks` or `npx lapdog-ci checks`); see `.agents/skills/lapdog-ci/SKILL.md`.
+  After each commit on a PR branch, run `git push` so lapdog runs the Checks and posts Commit Statuses (or run the Checks directly with `pnpm exec lapdog-ci checks`, or `npx --no -- lapdog-ci checks` with npm; if lapdog-ci is missing, install the repo's dependencies first); see `.agents/skills/lapdog-ci/SKILL.md`.
   ```
 
 - Claude Code reads `CLAUDE.md`, so an existing one gets the same line unless it imports `@AGENTS.md`. `init` never creates `CLAUDE.md`.
