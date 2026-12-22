@@ -12,8 +12,8 @@ $ lapdog-ci checks
 ## Install
 
 ```console
-$ pnpm add -D github:lapdog-ci/lapdog#v3.0.0
-$ pnpm add -D github:lapdog-ci/lapdog#release
+$ pnpm add -D github:lapdog-ci/lapdog-ci#v3.0.0
+$ pnpm add -D github:lapdog-ci/lapdog-ci#release
 ```
 
 Install a newer tag to upgrade. `main` carries source only, so installs come from the `release` branch tags.
