@@ -1,12 +1,14 @@
 ---
 
 name: lapdog
-description: Runs a pull request's Checks on this machine with `lapdog checks` and posts each result to GitHub as a Commit Status. Use after committing on a PR branch in a repo with `lapdog.yml`, when a `lapdog/<check>` status failed, or when setting up Lapdog in a repo or adding or changing a Check.
+description: Runs a pull request's Checks on this machine with `lapdog checks`, posting each result to GitHub as a Commit Status, and shows a PR's UI changes as Storybook screenshots with `lapdog screens`. Use after every commit on a PR branch; when a `lapdog/<check>` status failed; when GitHub Actions can't run (minutes or spending limit used up, jobs waiting for a runner, a required check stuck on "Expected — Waiting for status to be reported"); when a change touches UI and needs before and after screenshots, including Storybook screenshots that differ between CI and local; or when setting up Lapdog or adding or changing a Check.
 ---
 
 # lapdog
 
 `lapdog checks` pushes the current branch, runs every Check in `lapdog.yml`, and posts one Commit Status, `lapdog/<check>`, per Check to the pushed commit. It is installed as a dev dependency, so run it through the package manager: `pnpm exec lapdog checks` or `npx lapdog checks`.
+
+`lapdog screens` screenshots every Storybook story at the PR's base and head commits and comments the changed ones on the PR. See [Show UI changes](#show-ui-changes).
 
 ## Set up a repo
 
@@ -56,6 +58,32 @@ A `copy` Check runs outside the worktree; reach the repository's scripts through
 
 An invalid file exits 1 with one line per problem, each naming the fix.
 
+## Show UI changes
+
+Run this after committing a change to a component, a style, or a story. It builds Storybook at both commits, each in its own Git worktree, and renders both with the same Chromium on this machine, so fonts and operating system never cause a diff.
+
+1. Once per machine: `pnpm exec lapdog screens --install-browser`. Add `--with-deps` on Linux when Chromium is missing system libraries.
+2. Commit, then check your own change: `pnpm exec lapdog screens --dry-run`. It prints the path of `comment.md`; read it and look at the before, after and diff PNGs beside it.
+3. Push, open the PR, and run it again without `--dry-run`. It uploads the PNGs to GitHub and posts or updates one PR comment.
+
+The defaults fit npm with Storybook in `.storybook`. Point it at the repo's own commands otherwise:
+
+```sh
+pnpm exec lapdog screens \
+  --storybook-config apps/web/.storybook \
+  --storybook-output apps/web/storybook-static \
+  --install-command 'pnpm install --frozen-lockfile' \
+  --build-command 'pnpm --dir apps/web build-storybook'
+```
+
+- **Committed revisions only.** Uncommitted edits never appear; commit before each run.
+- **Stories that load data.** Point `--story-selector` at an element that appears only once the story is ready, or the screenshot catches it half-rendered.
+- **No Storybook, no screens.** It compares stories only. It does not replace a pixel-exact screenshot test.
+
+## When GitHub Actions can't run
+
+Minutes or spending limit used up, or jobs waiting for a runner: run the same verification here with `lapdog checks`, or `lapdog checks --from-workflow <workflow file>` in a repo without `lapdog.yml`. A required check stuck on "Expected" passes only when a status with its exact name is posted, so tell the user to require `lapdog/<check>` in branch protection.
+
 ## Gotchas
 
 - **Commit first.** The Run needs a Clean Tree: any uncommitted or untracked file stops it before anything runs.
@@ -69,6 +97,6 @@ Run `lapdog checks --help` for options, examples, and exit codes. The full behav
 
 In a repo without `lapdog.yml`, run its GitHub Actions workflow through `act` (`>= 0.2.99`) and Docker with `lapdog checks --from-workflow .github/workflows/ci.yml`. Each runnable job posts `lapdog/<workflow file>/<job id>`, and jobs that need secrets, macOS/Windows runners, or exclude forks are reported as `not run` with their reason.
 
-For one-off commands, use `lapdog run --name <name> -- <argv...>` on a clean tree. Look up a result with `lapdog run --name <name>`, or replay it with `lapdog run --commit <ref> --name <name> --force`. When signed in, fresh runs upload their record and output log unless `--no-upload` is passed.
+For one-off commands, use `lapdog run --name <name> -- <argv...>` on a clean tree. Look up a result with `lapdog run --name <name>`, or replay it with `lapdog run --commit <ref> --name <name> --force`. When signed in (`lapdog auth login`), fresh runs upload their record and output log unless `--no-upload` is passed.
 
 To share a commit's results as a link, run `lapdog share` (or `lapdog share --commit <ref>`). When signed in, it reuses your live link for the commit and keeps its expiry; pass `--force` to create a new link.
