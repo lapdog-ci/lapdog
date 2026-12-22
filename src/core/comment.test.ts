@@ -96,8 +96,10 @@ test("uses a longer fence when log contains triple backticks", () => {
 });
 
 test("renders screens summary line and story images", () => {
+	const commitUrl = `https://lapdog.globalunderdog.com/workspace/w/commits/acme/web/${sha}`;
 	const body = renderEmojiComment({
 		sha,
+		cloudUrl: commitUrl,
 		marker: LAPDOG_COMMENT_MARKER,
 		checks: [
 			{ context: "lapdog/lint", state: "success", description: "passed in 4s" },
@@ -106,7 +108,7 @@ test("renders screens summary line and story images", () => {
 			context: "lapdog/screens/.storybook",
 			baseSha: "1111111000000000000000000000000000000000",
 			headSha: sha,
-			cloudUrl: "https://lapdog.globalunderdog.com/workspace/w/screens/s1",
+			cloudUrl: commitUrl,
 			stories: [
 				{
 					title: "Button",
@@ -131,10 +133,9 @@ test("renders screens summary line and story images", () => {
 		},
 	});
 
+	expect(body).toContain(`### lapdog · [\`${sha.slice(0, 7)}\`](${commitUrl})`);
 	expect(body).toContain("- ❌ `lapdog/screens/.storybook` 1 changed");
-	expect(body).toContain(
-		"[Interactive compare view](https://lapdog.globalunderdog.com/workspace/w/screens/s1)",
-	);
+	expect(body).toContain(`[Interactive compare view](${commitUrl})`);
 	expect(body).toContain("#### Button — Primary (Changed)");
 	expect(body).toContain("Compare before and after");
 });

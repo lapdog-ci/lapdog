@@ -230,10 +230,10 @@ test("Ctrl-C writes no Record and removes the detached worktree", async () => {
 test("uploads a fresh run when signed in, skips reused runs and --no-upload", async () => {
 	const { base, cli, git, options } = fixture();
 	const sha = git("rev-parse", "HEAD");
-	// Stub gh so isPublic() sees a public repo.
+	// Stub gh so isPublic() sees a public repo and status posts are logged.
 	writeFileSync(
 		join(base, "gh"),
-		'#!/bin/sh\nif [ "$1" = api ]; then echo false; exit 0; fi\nexit 0\n',
+		'#!/bin/sh\nif [ "$1" = api ]; then\n  case "$2" in */statuses/*) echo "$*" >> "$POSTS";; *) echo false;; esac\n  exit 0\nfi\nexit 0\n',
 		{ mode: 0o755 },
 	);
 
@@ -254,6 +254,11 @@ test("uploads a fresh run when signed in, skips reused runs and --no-upload", as
 				res.writeHead(200, { "Content-Type": "application/json" });
 				res.end(
 					JSON.stringify({
+						...(storedRun
+							? {
+									url: `${origin}/workspace/ws-1/commits/example/project/${sha}`,
+								}
+							: {}),
 						checks: [],
 						notRun: [],
 						runs: storedRun ? [storedRun] : [],
@@ -282,7 +287,7 @@ test("uploads a fresh run when signed in, skips reused runs and --no-upload", as
 				res.end(
 					JSON.stringify({
 						id: "e2e_run_1",
-						url: `${origin}/workspace/ws-1/runs/e2e_run_1`,
+						url: `${origin}/workspace/ws-1/commits/example/project/${sha}`,
 						uploads: [
 							{
 								attachmentKey: "output.log",
@@ -349,10 +354,9 @@ test("uploads a fresh run when signed in, skips reused runs and --no-upload", as
 		"-c",
 		"echo migrated",
 	);
+	const expectedCommitUrl = `${apiUrl}/workspace/ws-1/commits/example/project/${sha}`;
 	expect(fresh.status, fresh.stderr).toBe(0);
-	expect(fresh.stdout).toContain(
-		`uploaded log: ${apiUrl}/workspace/ws-1/runs/e2e_run_1`,
-	);
+	expect(fresh.stdout).toContain(`uploaded log: ${expectedCommitUrl}`);
 	expect(requests.map((r) => `${r.method} ${r.url.split("?")[0]}`)).toEqual([
 		`GET /api/v1/commits/${sha}`,
 		"POST /api/v1/runs",
@@ -369,10 +373,14 @@ test("uploads a fresh run when signed in, skips reused runs and --no-upload", as
 	});
 	expect(requests[2].body).toContain("migrated");
 
-	// Reused run reads from cloud and sends no upload requests.
-	const reused = await runWithApi("run", "--name", "migrate");
+	// Reused run reads from cloud, reposts the Commit Page status URL with --status, and sends no upload requests.
+	const reused = await runWithApi("run", "--name", "migrate", "--status");
 	expect(reused.status, reused.stderr).toBe(0);
 	expect(reused.stderr).toContain("reused");
+	const postedLines = readFileSync(join(base, "posts"), "utf8")
+		.trim()
+		.split("\n");
+	expect(postedLines.at(-1)).toContain(`target_url=${expectedCommitUrl}`);
 	expect(requests.map((r) => r.method)).toEqual([
 		"GET",
 		"POST",

@@ -45,6 +45,7 @@ export async function buildPrComment(sha, store) {
     const checks = await commitChecks(sha, records, store);
     return renderEmojiComment({
         sha,
+        cloudUrl: records.url,
         checks,
         notRun: records.notRun.length > 0 ? records.notRun : undefined,
         screens: records.screens ? commentScreens(records.screens) : undefined,

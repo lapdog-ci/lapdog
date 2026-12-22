@@ -119,7 +119,7 @@ export function classifyCloudError(error, localLocation) {
         return new CloudStoreError("missing_app", "Automatic upload requires a GitHub App installation", { localLocation });
     }
     if (isUnauthenticatedError(error)) {
-        return new CloudStoreError("unauthenticated", "lapdog login expired; run lapdog auth login", { localLocation });
+        return new CloudStoreError("unauthenticated", "lapdog-ci login expired; run lapdog-ci auth login", { localLocation });
     }
     return new CloudStoreError("upload_failed", describeError(error), {
         localLocation,

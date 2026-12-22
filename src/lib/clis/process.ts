@@ -4,11 +4,17 @@ import type { Writable } from "node:stream";
 import { StringDecoder } from "node:string_decoder";
 
 // Noninteractive git and gh: never prompt, fail instead.
-export const safeEnv = (): NodeJS.ProcessEnv => ({
-	...process.env,
-	GIT_TERMINAL_PROMPT: "0",
-	GIT_ASKPASS: "",
-});
+// Strip GIT_DIR and GIT_PREFIX so Checks and subprocesses don't inherit
+// relative repo paths from Git remote helpers or hooks.
+export const safeEnv = (extra?: NodeJS.ProcessEnv): NodeJS.ProcessEnv => {
+	const { GIT_DIR: _gitDir, GIT_PREFIX: _gitPrefix, ...rest } = process.env;
+	return {
+		...rest,
+		GIT_TERMINAL_PROMPT: "0",
+		GIT_ASKPASS: "",
+		...extra,
+	};
+};
 
 const KILL_GRACE_MS = 100;
 const inFlight = new Set<TrackedProcess>();
@@ -209,6 +215,7 @@ export async function command(
 	args: string[],
 	cwd = process.cwd(),
 	timeout?: number,
+	env?: NodeJS.ProcessEnv,
 ): Promise<{ stdout: string; stderr: string }> {
 	let stdout = "";
 	let stderr = "";
@@ -216,6 +223,7 @@ export async function command(
 	const outcome = await spawnTracked({
 		argv: args,
 		cwd,
+		env,
 		timeout,
 		onData: (stream, data) => {
 			const text = decoders[stream].write(data);

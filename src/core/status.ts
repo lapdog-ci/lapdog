@@ -11,7 +11,7 @@ export type StatusPost = {
 	targetUrl?: string;
 };
 
-export const DEFAULT_STATUS_URL = "https://lapdog.globalunderdog.com";
+export const DEFAULT_STATUS_URL = "https://lapdog.globalunderdog.com/status";
 
 export const STATUS_PREFIX = "lapdog/";
 

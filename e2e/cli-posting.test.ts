@@ -34,10 +34,10 @@ describe("lapdog CLI contract: status posting and git env", () => {
 		expect(result.stdout).toMatch(/^done +passed.*reused/m);
 		const traceText = await readFile(trace, "utf8");
 		expect(traceText).toContain(
-			"-f state=pending -f context=lapdog/one -f description=running…",
+			"-f state=pending -f context=lapdog/one -f description=running… -f target_url=https://lapdog.globalunderdog.com/status",
 		);
 		expect(traceText).toContain(
-			"-f state=pending -f context=lapdog/two -f description=running…",
+			"-f state=pending -f context=lapdog/two -f description=running… -f target_url=https://lapdog.globalunderdog.com/status",
 		);
 		// No pending for the Check that is not about to run.
 		expect(traceText).not.toContain("lapdog/done");
@@ -54,7 +54,7 @@ describe("lapdog CLI contract: status posting and git env", () => {
 			traceText.indexOf("ran-two"),
 		);
 		expect(traceText).toContain(
-			"-f state=success -f context=lapdog/one -f description=passed in 1s",
+			"-f state=success -f context=lapdog/one -f description=passed in 1s -f target_url=https://lapdog.globalunderdog.com/status",
 		);
 	});
 
@@ -177,7 +177,7 @@ describe("lapdog CLI contract: status posting and git env", () => {
 			`posted 1 Commit Status to example/lapdog-test ${repo.sha.slice(0, 7)}; all 2 Checks passed`,
 		);
 		expect(result.stderr).toContain(
-			"error: failed to post Commit Status lapdog/b to GitHub; run gh auth login, then lapdog checks",
+			"error: failed to post Commit Status lapdog/b to GitHub; run gh auth login, then lapdog-ci checks",
 		);
 		const posts = await readFile(postLog, "utf8");
 		expect(posts).toContain("state=success");
@@ -189,7 +189,7 @@ describe("lapdog CLI contract: status posting and git env", () => {
 		const result = runChecks(repo, [], { GH_POST_FAIL: "1" });
 		expect(result.status).toBe(1);
 		expect(result.stderr).toContain(
-			"error: failed to post Commit Status lapdog/unit to GitHub; run gh auth login, then lapdog checks",
+			"error: failed to post Commit Status lapdog/unit to GitHub; run gh auth login, then lapdog-ci checks",
 		);
 		expect(result.stdout).not.toContain("posted 1 Commit Status");
 	});
@@ -201,7 +201,7 @@ describe("lapdog CLI contract: status posting and git env", () => {
 		const result = runChecks(repo, [], { GH_PENDING_FAIL: "1" });
 		expect(result.status).toBe(1);
 		expect(result.stderr).toContain(
-			"error: failed to post Commit Status lapdog/unit to GitHub; run gh auth login, then lapdog checks",
+			"error: failed to post Commit Status lapdog/unit to GitHub; run gh auth login, then lapdog-ci checks",
 		);
 		expect(result.stdout).toContain("unit  passed");
 		expect(result.stdout).toContain("posted 1 Commit Status to");

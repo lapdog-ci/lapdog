@@ -8,6 +8,7 @@ export async function latestRecord(store: Store, commit: string, name: string) {
 		previous && {
 			id: previous.id,
 			record: RunRecordSchema.parse(previous.record),
+			...(previous.url ? { url: previous.url } : {}),
 		}
 	);
 }

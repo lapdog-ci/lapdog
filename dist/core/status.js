@@ -1,5 +1,5 @@
 import { checkCompleted, describeCheck, } from "./outcomes.js";
-export const DEFAULT_STATUS_URL = "https://lapdog.globalunderdog.com";
+export const DEFAULT_STATUS_URL = "https://lapdog.globalunderdog.com/status";
 export const STATUS_PREFIX = "lapdog/";
 export function statusContext(name) {
     return STATUS_PREFIX + name;

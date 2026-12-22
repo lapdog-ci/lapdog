@@ -2,11 +2,17 @@ import { spawn } from "node:child_process";
 import process from "node:process";
 import { StringDecoder } from "node:string_decoder";
 // Noninteractive git and gh: never prompt, fail instead.
-export const safeEnv = () => ({
-    ...process.env,
-    GIT_TERMINAL_PROMPT: "0",
-    GIT_ASKPASS: "",
-});
+// Strip GIT_DIR and GIT_PREFIX so Checks and subprocesses don't inherit
+// relative repo paths from Git remote helpers or hooks.
+export const safeEnv = (extra) => {
+    const { GIT_DIR: _gitDir, GIT_PREFIX: _gitPrefix, ...rest } = process.env;
+    return {
+        ...rest,
+        GIT_TERMINAL_PROMPT: "0",
+        GIT_ASKPASS: "",
+        ...extra,
+    };
+};
 const KILL_GRACE_MS = 100;
 const inFlight = new Set();
 export function spawnTracked(options) {
@@ -168,13 +174,14 @@ export async function runStorybookCommand(command, cwd, signal) {
     if (outcome.output.length > limit)
         throw new Error(`Command output exceeded ${limit} bytes: ${command}`);
 }
-export async function command(args, cwd = process.cwd(), timeout) {
+export async function command(args, cwd = process.cwd(), timeout, env) {
     let stdout = "";
     let stderr = "";
     const decoders = { stdout: new StringDecoder(), stderr: new StringDecoder() };
     const outcome = await spawnTracked({
         argv: args,
         cwd,
+        env,
         timeout,
         onData: (stream, data) => {
             const text = decoders[stream].write(data);

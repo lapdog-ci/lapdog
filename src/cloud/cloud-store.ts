@@ -116,6 +116,7 @@ export class CloudStore implements Store {
 				name: r.name,
 				record,
 				hasLog: r.log.status === "ready",
+				...(data.url ? { url: data.url } : {}),
 			};
 		});
 
@@ -148,6 +149,7 @@ export class CloudStore implements Store {
 
 		this.loadedCommits.add(commit);
 		return {
+			...(data.url ? { url: data.url } : {}),
 			checks,
 			notRun: data.notRun,
 			runs,
@@ -173,10 +175,16 @@ export class CloudStore implements Store {
 	async latestRun(
 		commit: string,
 		name: string,
-	): Promise<{ id: string; record: RunRecord } | undefined> {
+	): Promise<{ id: string; record: RunRecord; url?: string } | undefined> {
 		const runs = await this.listRuns(commit);
 		const match = runs.find((entry) => entry.name === name);
-		return match ? { id: match.id, record: match.record } : undefined;
+		return match
+			? {
+					id: match.id,
+					record: match.record,
+					...(match.url ? { url: match.url } : {}),
+				}
+			: undefined;
 	}
 
 	async listRuns(commit: string): Promise<StoredRun[]> {

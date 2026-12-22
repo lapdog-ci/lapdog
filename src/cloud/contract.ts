@@ -28,7 +28,6 @@ const ShareSchema = z.object({
 	id: z.uuid(),
 	url: z.url(), // https://…/r/<token>
 	expiresAt: z.iso.datetime().nullable(),
-	access: z.enum(["link", "github-read"]),
 });
 
 const ScopeInput = z.object({ repo: RepoSchema, commit: ShaSchema });

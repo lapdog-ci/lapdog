@@ -19,16 +19,17 @@ import { onPath } from "./on-path.js";
 import { postPrComment } from "./pr-comment.js";
 import * as projectFiles from "./project-files.js";
 import { readGitHubRepo, readRepoContext, repoSlug, requirePushed, } from "./repo-context.js";
-export function realPorts(signal, onInterrupt) {
+export function realPorts(signal, onInterrupt, options) {
     const cwd = process.cwd();
+    const toStderr = options?.output === "stderr";
     return {
         cwd,
         signal,
         onInterrupt,
         now: () => new Date(),
         log: console.error,
-        print: console.log,
-        isTTY: process.stdout.isTTY === true,
+        print: toStderr ? console.error : console.log,
+        isTTY: (toStderr ? process.stderr.isTTY : process.stdout.isTTY) === true,
         isAgent: async () => (await determineAgent()).isAgent,
         onPath,
         timestampedLog: (started) => (message) => console.error(`[${((performance.now() - started) / 1000).toFixed(1)}s] ${message}`),

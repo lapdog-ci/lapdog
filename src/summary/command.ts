@@ -13,11 +13,12 @@ export async function runSummary(
 	const records = await store.readCommit(sha);
 	if (records.checks.length === 0 && records.runs.length === 0) {
 		throw new Error(
-			`nothing recorded for ${sha.slice(0, 7)}; run lapdog checks first`,
+			`nothing recorded for ${sha.slice(0, 7)}; run lapdog-ci checks first`,
 		);
 	}
 	const checks = await commitChecks(sha, records, store);
-	// Summary omits the marker and screens (ADR 0015 / pr-evidence.md).
+	// No marker: nothing edits a pasted summary later. No screens: a fork Author
+	// cannot attach images, so `share --markdown` carries visual evidence.
 	ports.print(renderEmojiComment({ sha, checks }));
 }
 

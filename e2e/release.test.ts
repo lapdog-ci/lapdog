@@ -518,7 +518,7 @@ exit 2
 			},
 		);
 		const installed = spawnSync(
-			join(installDir, "node_modules/.bin/lapdog"),
+			join(installDir, "node_modules/.bin/lapdog-ci"),
 			["--version"],
 			{ encoding: "utf8" },
 		);

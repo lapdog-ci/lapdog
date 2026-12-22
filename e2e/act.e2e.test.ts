@@ -28,7 +28,7 @@ function git(args: string[], cwd: string): string {
 }
 
 describe.runIf(process.env.LAPDOG_ACT_E2E === "1")(
-	"lapdog checks --from-workflow (real act + Docker)",
+	"lapdog-ci checks --from-workflow (real act + Docker)",
 	() => {
 		test("runs a workflow with a Linux matrix, Postgres service, secret job, and macOS job", async () => {
 			const root = await mkdtemp(join(tmpdir(), "lapdog-act-e2e-"));

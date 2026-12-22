@@ -74,6 +74,7 @@ export function outcome(plan, results, sha, notRun = []) {
         logs,
         width: Math.max(0, ...plan.selected.map((check) => check.name.length), ...notRun.map((entry) => entry.job.length)),
         selected: plan.selected.length,
+        pathSkipped,
         notRunCount: notRun.length,
         failures,
         checks: [
@@ -93,7 +94,9 @@ export function postingOutcome(run, repo, sha, { posted, pendingFailures, finalF
         : "";
     const totals = `${run.failures
         ? `${run.failures} of ${run.selected} Checks failed`
-        : `all ${run.selected} Checks passed`}${notRunSuffix}`;
+        : run.pathSkipped > 0
+            ? `${run.selected - run.pathSkipped} passed, ${run.pathSkipped} skipped`
+            : `all ${run.selected} Checks passed`}${notRunSuffix}`;
     return {
         message: posted > 0
             ? `\nposted ${posted} Commit Status${posted === 1 ? "" : "es"} to ${repo} ${sha.slice(0, 7)}; ${totals}`

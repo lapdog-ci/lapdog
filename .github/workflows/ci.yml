@@ -27,15 +27,15 @@ jobs:
           set -euo pipefail
           tarball=$(node scripts/release.mts pack)
           npm install -g "$tarball"
-          test "$(lapdog --version)" = "$(node -p "require('./package.json').version")"
+          test "$(lapdog-ci --version)" = "$(node -p "require('./package.json').version")"
       # Install the skill the way the README says, but from this checkout so the
       # PR's own skills/ folder is what gets tested.
       - name: Verify skill install
         run: |
           set -euo pipefail
           cd "$(mktemp -d)"
-          npx --yes skills@1.9.0 add "$GITHUB_WORKSPACE" --skill lapdog --agent claude-code --copy -y
-          cmp .claude/skills/lapdog/SKILL.md "$GITHUB_WORKSPACE/skills/lapdog/SKILL.md"
+          npx --yes skills@1.9.0 add "$GITHUB_WORKSPACE" --skill lapdog-ci --agent claude-code --copy -y
+          cmp .claude/skills/lapdog-ci/SKILL.md "$GITHUB_WORKSPACE/skills/lapdog-ci/SKILL.md"
 
   # Real push and real Commit Statuses on this repo, via the job's own token.
   # Test branches are named lapdog-e2e/<epoch>-<run>-<random> and deleted

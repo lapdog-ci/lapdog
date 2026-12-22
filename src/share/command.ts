@@ -18,7 +18,6 @@ import { renderShareMarkdown, type ShareBadgeRecord } from "./markdown.js";
 import { formatUploadSummary } from "./select-runs.js";
 
 type CloudClient = ReturnType<CommandPorts["createCloudClient"]>;
-type Link = Awaited<ReturnType<CloudClient["shares"]["list"]>>[number];
 type CreatedShare =
 	| Awaited<ReturnType<CloudClient["shares"]["create"]>>
 	| Awaited<ReturnType<CloudClient["shares"]["createTemporary"]>>;
@@ -32,18 +31,11 @@ type SharePresent = {
 	screens: ({ id: string } & ScreenCounts) | null;
 };
 
-const audience = (link: Pick<Link, "repo" | "access">) =>
-	link.access === "link"
-		? "anyone with the link"
-		: `only people who can read ${link.repo} on GitHub, after signing in`;
-
 export function formatShareLines({
 	short,
 	url,
 	claimUrl,
 	expiresAt,
-	repo,
-	access,
 	reused,
 	now = Date.now(),
 }: {
@@ -51,33 +43,33 @@ export function formatShareLines({
 	url: string;
 	claimUrl?: string;
 	expiresAt: string | null;
-	repo: string;
-	access: "link" | "github-read";
 	reused: boolean;
 	now?: number;
 }): string[] {
 	const lines = [
 		`shared the latest results for ${short}${reused ? " (existing link)" : ""}: ${url}`,
 	];
+	if (claimUrl) {
+		lines.push(
+			expiresAt
+				? `the link expires ${expiresAt.slice(0, 16).replace("T", " ")} UTC (72 hours); to keep it, open ${claimUrl} and sign in`
+				: `to keep it, open ${claimUrl} and sign in`,
+		);
+		lines.push("anyone with the claim link can keep or delete these results");
+		return lines;
+	}
 	const hint = reused ? "; --force creates a new link" : "";
 	if (expiresAt) {
 		const days = Math.max(
 			0,
 			Math.round((Date.parse(expiresAt) - now) / 86400000),
 		);
-		const duration = claimUrl
-			? "72 hours"
-			: `${days} day${days === 1 ? "" : "s"}${reused ? " left" : ""}`;
+		const duration = `${days} day${days === 1 ? "" : "s"}${reused ? " left" : ""}`;
 		lines.push(
-			`${audience({ repo, access })} can open it until ${expiresAt.slice(0, 16).replace("T", " ")} UTC (${duration})${hint}`,
+			`anyone with the link can open it until ${expiresAt.slice(0, 16).replace("T", " ")} UTC (${duration})${hint}`,
 		);
 	} else {
-		lines.push(
-			`${audience({ repo, access })} can open it (never expires)${hint}`,
-		);
-	}
-	if (claimUrl) {
-		lines.push(`to keep it 30 days, open ${claimUrl} and sign in`);
+		lines.push(`anyone with the link can open it (never expires)${hint}`);
 	}
 	return lines;
 }
@@ -140,7 +132,7 @@ function shareError(error: unknown) {
 		(error instanceof ORPCError && error.status === 401) ||
 		(error instanceof CloudStoreError && error.code === "unauthenticated")
 	) {
-		return "lapdog login expired; run lapdog auth login";
+		return "lapdog-ci login expired; run lapdog-ci auth login";
 	}
 	return error instanceof Refused || error instanceof LocalError
 		? error.message
@@ -150,7 +142,7 @@ function shareError(error: unknown) {
 async function manage(ports: CommandPorts, value?: string) {
 	const apiUrl = ports.auth.resolveApiUrl();
 	const auth = await ports.auth.resolveToken(apiUrl);
-	if (!auth) throw new Refused("sign in with lapdog auth login first");
+	if (!auth) throw new Refused("sign in with lapdog-ci auth login first");
 	const { shares } = ports.createCloudClient({ apiUrl, token: auth.token });
 	const links = await shares.list();
 	if (value === undefined) {
@@ -159,7 +151,7 @@ async function manage(ports: CommandPorts, value?: string) {
 				? `expires ${l.expiresAt.slice(0, 10)}`
 				: "never expires";
 			ports.print(
-				`${l.url}  ${l.commit.slice(0, 7)}  ${l.repo}  ${expiry}  ${audience(l)}`,
+				`${l.url}  ${l.commit.slice(0, 7)}  ${l.repo}  ${expiry}  anyone with the link`,
 			);
 		}
 		return;
@@ -222,7 +214,7 @@ function renderShareOutput(
 	ports: CommandPorts,
 ) {
 	const short = commit.slice(0, 7);
-	const { url, access, expiresAt } = link;
+	const { url, expiresAt } = link;
 	const claimUrl = "claimUrl" in link ? link.claimUrl : undefined;
 	const uploaded = {
 		checks: syncResult.checks.map((c) => c.name),
@@ -235,7 +227,6 @@ function renderShareOutput(
 				url,
 				claimUrl,
 				expiresAt,
-				access,
 				repo,
 				commit,
 				reused,
@@ -250,8 +241,6 @@ function renderShareOutput(
 		url,
 		claimUrl,
 		expiresAt,
-		repo,
-		access,
 		reused,
 	})) {
 		statusOut(line);
@@ -298,7 +287,7 @@ export async function publish(
 	const { shares } = ports.createCloudClient({ apiUrl, token: auth?.token });
 	const short = commit.slice(0, 7);
 	const empty = new Refused(
-		`nothing recorded for ${short}; run lapdog checks first`,
+		`nothing recorded for ${short}; run lapdog-ci checks first`,
 	);
 
 	let localReadDone = false;

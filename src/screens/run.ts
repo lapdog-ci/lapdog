@@ -110,24 +110,6 @@ export async function runScreens(options: Options, ports: CommandPorts) {
 	const { results, note } = await captureComparison(comparison, ports, log);
 
 	signal.throwIfAborted();
-	const store = await ports.createCLIStore({ cwd: repo, context });
-	if (github && pr) await publishReport(github, { results, outDir }, ports.gh);
-	const written = await store.writeScreens({
-		repo: github ? repoSlug(github) : undefined,
-		branch: branch || undefined,
-		baseSha: base,
-		headSha: head,
-		note,
-		storybookConfig: storybook.config,
-		results,
-		outDir,
-		noUpload: !(github && pr) || Boolean(options.noUpload),
-	});
-	if (written.uploadError) {
-		ports.log(
-			`warning: results not uploaded (${written.uploadError}); a signed-in rerun will not reuse them`,
-		);
-	}
 	if (!(github && pr)) {
 		await mkdir(outDir, { recursive: true });
 		const report = join(outDir, "comment.md");
@@ -137,6 +119,30 @@ export async function runScreens(options: Options, ports: CommandPorts) {
 		);
 		log(`dry run: ${report}`);
 		return;
+	}
+
+	const store = await ports.createCLIStore({ cwd: repo, context });
+	const storyCount = results.filter(({ images }) => images.length > 0).length;
+	if (storyCount > 0)
+		log(
+			`Uploading ${storyCount} ${storyCount === 1 ? "story" : "stories"} to GitHub`,
+		);
+	await publishReport(github, { results, outDir }, ports.gh);
+	const written = await store.writeScreens({
+		repo: repoSlug(github),
+		branch: branch || undefined,
+		baseSha: base,
+		headSha: head,
+		note,
+		storybookConfig: storybook.config,
+		results,
+		outDir,
+		noUpload: Boolean(options.noUpload),
+	});
+	if (written.uploadError) {
+		ports.log(
+			`warning: results not uploaded (${written.uploadError}); a signed-in rerun will not reuse them`,
+		);
 	}
 
 	signal.throwIfAborted();

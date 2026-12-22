@@ -1,6 +1,7 @@
-import { command, spawnTracked } from "./process.js";
-async function git(args, cwd = process.cwd()) {
-    return (await command(["git", ...args], cwd)).stdout.trimEnd();
+import process from "node:process";
+import { command, safeEnv, spawnTracked } from "./process.js";
+async function git(args, cwd = process.cwd(), env) {
+    return (await command(["git", ...args], cwd, undefined, env)).stdout.trimEnd();
 }
 export function resolveGitDir(cwd) {
     return git(["rev-parse", "--path-format=absolute", "--git-dir"], cwd);
@@ -37,6 +38,8 @@ export async function diffNames(base, cwd) {
         .split("\n")
         .filter(Boolean);
 }
+// The configured URL, not `git remote get-url`: an insteadOf rewrite changes
+// transport only and must not change which GitHub repo lapdog acts on.
 export function originConfigUrl(cwd) {
     return git(["config", "--get", "remote.origin.url"], cwd);
 }
@@ -47,7 +50,45 @@ export function upstreamBranch() {
     return git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]);
 }
 export async function pushBranch(branch, hasUpstream) {
-    await git(hasUpstream ? ["push"] : ["push", "-u", "origin", branch]);
+    await git(hasUpstream ? ["push", "origin", branch] : ["push", "-u", "origin", branch], process.cwd(), safeEnv({ LAPDOG_ALLOW_ORIGIN_PUSH: "1" }));
+}
+export async function pushRefspec(remote, spec, cwd, signal) {
+    let stderr = "";
+    const outcome = await spawnTracked({
+        argv: ["git", "push", remote, spec],
+        cwd,
+        env: safeEnv({ LAPDOG_ALLOW_ORIGIN_PUSH: "1" }),
+        input: "ignore",
+        signal,
+        onData: (stream, chunk) => {
+            if (stream === "stderr")
+                stderr += chunk.toString();
+        },
+        output: { stdout: process.stderr, stderr: process.stderr },
+    }).result;
+    signal?.throwIfAborted();
+    return { code: outcome.code ?? 1, stderr };
+}
+export async function setLocalConfig(key, value, cwd) {
+    await git(["config", "--local", key, value], cwd);
+}
+export async function getConfig(key, cwd) {
+    try {
+        return await git(["config", "--get", key], cwd);
+    }
+    catch {
+        return undefined;
+    }
+}
+export async function remoteHeadBranch(remote, cwd) {
+    try {
+        const ref = await git(["symbolic-ref", "--quiet", "--short", `refs/remotes/${remote}/HEAD`], cwd);
+        const prefix = `${remote}/`;
+        return ref.startsWith(prefix) ? ref.slice(prefix.length) : ref;
+    }
+    catch {
+        return undefined;
+    }
 }
 export function repositoryRoot(cwd) {
     return git(["rev-parse", "--show-toplevel"], cwd);

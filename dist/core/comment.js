@@ -82,7 +82,8 @@ function renderScreensSection(screens) {
     return parts.join("\n\n");
 }
 export function renderEmojiComment(input, maxChars = MAX_COMMENT_CHARS) {
-    const header = `### lapdog · \`${input.sha.slice(0, 7)}\``;
+    const shortSha = `\`${input.sha.slice(0, 7)}\``;
+    const header = `### lapdog · ${input.cloudUrl ? `[${shortSha}](${input.cloudUrl})` : shortSha}`;
     const bullets = input.checks.map((check) => `- ${stateIcon(check.state)} \`${check.context}\` ${check.description}`);
     for (const entry of input.notRun ?? []) {
         bullets.push(`- ⏭️ not run: \`${entry.job}\` (${entry.reason})`);

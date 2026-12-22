@@ -193,6 +193,7 @@ export const StoredScreenStorySchema = z.object({
     images: z.record(VariantSchema, z.url().nullable()),
 });
 export const CommitRecordsOutputSchema = z.object({
+    url: z.url().optional(),
     checks: z.array(StoredCheckSchema),
     notRun: z.array(NotRunEntrySchema),
     runs: z.array(StoredCommandRunSchema),

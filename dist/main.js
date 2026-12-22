@@ -10,7 +10,7 @@ import { configureShare } from "./share/command.js";
 import { configureSummary } from "./summary/command.js";
 export async function main() {
     const { version } = packageJson;
-    const program = new Command("lapdog")
+    const program = new Command("lapdog-ci")
         .usage("<command> [options]")
         .version(version)
         .enablePositionalOptions()

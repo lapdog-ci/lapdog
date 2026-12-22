@@ -9,8 +9,9 @@ function sameCommand(left, right) {
         left.argv.length === right.argv.length &&
         left.argv.every((arg, index) => arg === right.argv[index]));
 }
-async function postResult(ports, record) {
-    await ports.postStatus(resultPost(record), record.commit);
+async function postResult(ports, record, targetUrl) {
+    const post = resultPost(record);
+    await ports.postStatus(targetUrl ? { ...post, targetUrl } : post, record.commit);
     ports.log(`posted 1 Commit Status to ${await ports.repo()} ${record.commit.slice(0, 7)}`);
 }
 export async function run(ports, name, argv, options) {
@@ -39,7 +40,7 @@ export async function run(ports, name, argv, options) {
         ports.log(reusedSummary(record, id, ports.now()));
         if (options.status) {
             ports.signal.throwIfAborted();
-            await postResult(ports, record);
+            await postResult(ports, record, previous.url);
         }
         return record;
     }
@@ -76,6 +77,7 @@ async function recordRun(ports, root, request, options) {
         await ports.postStatus(pendingStatus(statusName), commit);
     let record;
     let id;
+    let uploadedUrl;
     let files;
     try {
         signal.throwIfAborted();
@@ -92,6 +94,7 @@ async function recordRun(ports, root, request, options) {
         if (written.uploadError)
             ports.log(`warning: results not uploaded (${written.uploadError}); a signed-in rerun will not reuse them`);
         id = written.id;
+        uploadedUrl = written.url;
         ports.log(summary(record, id));
     }
     catch (error) {
@@ -106,6 +109,6 @@ async function recordRun(ports, root, request, options) {
         throw error;
     }
     if (options.status)
-        await postResult(ports, record);
+        await postResult(ports, record, uploadedUrl);
     return record;
 }

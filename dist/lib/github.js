@@ -13,7 +13,7 @@ export async function postStatus(repo, post, sha, timeout = POST_TIMEOUT_MS) {
     }
     catch {
         if (state !== "error") {
-            console.error(`error: failed to post Commit Status ${context} to GitHub; run gh auth login, then lapdog checks`);
+            console.error(`error: failed to post Commit Status ${context} to GitHub; run gh auth login, then lapdog-ci checks`);
         }
         return false;
     }

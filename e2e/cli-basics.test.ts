@@ -17,7 +17,9 @@ import {
 describe("lapdog CLI contract: basics and preflight", () => {
 	test("MC-21: --help matches usage.md byte for byte and prints the version", async () => {
 		const docs = await readFile("docs/context/usage.md", "utf8");
-		const expected = docs.match(/\$ lapdog checks --help\n([\s\S]*?)```/)?.[1];
+		const expected = docs.match(
+			/\$ lapdog-ci checks --help\n([\s\S]*?)```/,
+		)?.[1];
 		expect(expected).toBeDefined();
 		const result = spawnSync(process.execPath, [BIN, "checks", "--help"], {
 			encoding: "utf8",
@@ -40,7 +42,7 @@ describe("lapdog CLI contract: basics and preflight", () => {
 			encoding: "utf8",
 		});
 		expect(shortHelp.status).toBe(0);
-		expect(shortHelp.stdout).toContain("Usage: lapdog <command> [options]");
+		expect(shortHelp.stdout).toContain("Usage: lapdog-ci <command> [options]");
 		expect(shortHelp.stdout).toContain("checks");
 		expect(shortHelp.stdout).toContain("screens");
 	});
@@ -48,7 +50,7 @@ describe("lapdog CLI contract: basics and preflight", () => {
 	test("requires the checks subcommand", async () => {
 		const repo = await makeRepo();
 		for (const [args, message] of [
-			[[], "Usage: lapdog <command> [options]"],
+			[[], "Usage: lapdog-ci <command> [options]"],
 			[["--only", "unit"], "error: unknown option '--only'"],
 		] as const) {
 			const result = runCli(repo, [...args]);
@@ -73,7 +75,7 @@ describe("lapdog CLI contract: basics and preflight", () => {
 		);
 		const help = runCli(repo, ["screens", "--help"]);
 		expect(help.status, allOutput(help)).toBe(0);
-		expect(help.stdout).toContain("Usage: lapdog screens [options]");
+		expect(help.stdout).toContain("Usage: lapdog-ci screens [options]");
 		const result = runCli(repo, [
 			"screens",
 			"--base",
@@ -86,6 +88,7 @@ describe("lapdog CLI contract: basics and preflight", () => {
 		expect(await readFile(join(out, "comment.md"), "utf8")).toContain(
 			"## Visual Diff",
 		);
+		expect(existsSync(join(repo.dir, ".git", "lapdog"))).toBe(false);
 	});
 
 	test("returns exit 2 and exact errors for argument failures", () => {
@@ -124,7 +127,7 @@ describe("lapdog CLI contract: basics and preflight", () => {
 		let result = runChecks(dirty);
 		expect(result.status).toBe(1);
 		expect(result.stderr.trim()).toBe(
-			"error: 2 uncommitted changes (src/login.ts, notes.txt); run git commit or git stash, then lapdog checks",
+			"error: 2 uncommitted changes (src/login.ts, notes.txt); run git commit or git stash, then lapdog-ci checks",
 		);
 		const main = await makeRepo(
 			"checks:\n  - name: unit\n    command: echo ok\n",
@@ -133,7 +136,7 @@ describe("lapdog CLI contract: basics and preflight", () => {
 		result = runChecks(main);
 		expect(result.status).toBe(1);
 		expect(result.stderr.trim()).toBe(
-			"error: on default branch main; run git switch -c <branch>, then lapdog checks",
+			"error: on default branch main; run git switch -c <branch>, then lapdog-ci checks",
 		);
 	});
 
@@ -154,7 +157,7 @@ describe("lapdog CLI contract: basics and preflight", () => {
 		let result = runChecks(noToken, [], { GH_NO_TOKEN: "1" });
 		expect(result.status).toBe(1);
 		expect(result.stderr.trim()).toBe(
-			"error: no GitHub token; run gh auth login, then lapdog checks",
+			"error: no GitHub token; run gh auth login, then lapdog-ci checks",
 		);
 		const invalid = await makeRepo("checks:\n  - name: unit\n    timeout: 2\n");
 		result = runChecks(invalid);
@@ -190,7 +193,7 @@ describe("lapdog CLI contract: basics and preflight", () => {
 			throw new Error(`rejection failed: ${result.stderr} ${result.stdout}`);
 		expect(result.status).toBe(1);
 		expect(result.stderr).toContain(
-			"error: push of feature/login rejected, origin has newer commits; run git pull --rebase, then lapdog checks",
+			"error: push of feature/login rejected, origin has newer commits; run git pull --rebase, then lapdog-ci checks",
 		);
 		const credentials = await makeRepo();
 		const shim = join(credentials.fakeBin, "git");
@@ -206,7 +209,7 @@ exec ${REAL_GIT} "$@"
 		// The repository's git executable is used through PATH; use a remote that forces the shim path.
 		expect(result.status).toBe(1);
 		expect(allOutput(result)).toContain(
-			"error: push to origin needs credentials; run gh auth setup-git, then lapdog checks",
+			"error: push to origin needs credentials; run gh auth setup-git, then lapdog-ci checks",
 		);
 	});
 
@@ -215,7 +218,7 @@ exec ${REAL_GIT} "$@"
 		const result = runChecks(repo, ["--no-push"], { GH_COMMIT_MISSING: "1" });
 		expect(result.status).toBe(1);
 		expect(result.stderr.trim()).toBe(
-			`error: ${repo.sha.slice(0, 7)} is not on GitHub; run lapdog checks without --no-push`,
+			`error: ${repo.sha.slice(0, 7)} is not on GitHub; run lapdog-ci checks without --no-push`,
 		);
 	});
 });

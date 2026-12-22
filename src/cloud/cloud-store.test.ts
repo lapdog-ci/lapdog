@@ -28,6 +28,7 @@ describe("CloudStore", () => {
 				return Promise.resolve(
 					new Response(
 						JSON.stringify({
+							url: `https://cloud.test/workspace/ws-1/commits/acme/web/${sha}`,
 							checks: [
 								{
 									name: "lint",
@@ -61,7 +62,7 @@ describe("CloudStore", () => {
 								},
 							],
 							screens: {
-								url: "https://cloud.test/screens/id",
+								url: `https://cloud.test/workspace/ws-1/commits/acme/web/${sha}`,
 								baseSha,
 								headSha: sha,
 								note: "1 changed",
@@ -109,6 +110,8 @@ describe("CloudStore", () => {
 		});
 
 		const commit = await store.readCommit(sha);
+		const commitUrl = `https://cloud.test/workspace/ws-1/commits/acme/web/${sha}`;
+		expect(commit.url).toBe(commitUrl);
 		expect(commit.checks).toEqual([
 			{
 				name: "lint",
@@ -124,12 +127,13 @@ describe("CloudStore", () => {
 			name: "migrate",
 			record: runRecord,
 			hasLog: true,
+			url: commitUrl,
 		});
 		expect(commit.screens?.results[0].images[0].githubUrl).toBe(
 			"https://github.com/user-attachments/assets/abc",
 		);
 		expect(commit.screens).toMatchObject({
-			url: "https://cloud.test/screens/id",
+			url: commitUrl,
 			baseSha,
 			headSha: sha,
 			note: "1 changed",
@@ -145,6 +149,7 @@ describe("CloudStore", () => {
 		expect(await store.latestRun(sha, "migrate")).toEqual({
 			id: "abc123",
 			record: runRecord,
+			url: commitUrl,
 		});
 		expect(await store.latestRun(sha, "missing")).toBeUndefined();
 	});

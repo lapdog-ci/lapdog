@@ -116,6 +116,7 @@ export function outcome(
 			...notRun.map((entry) => entry.job.length),
 		),
 		selected: plan.selected.length,
+		pathSkipped,
 		notRunCount: notRun.length,
 		failures,
 		checks: [
@@ -135,7 +136,7 @@ export function outcome(
 export function postingOutcome(
 	run: Pick<
 		ReturnType<typeof outcome>,
-		"selected" | "failures" | "exitCode"
+		"selected" | "pathSkipped" | "failures" | "exitCode"
 	> & {
 		notRunCount?: number;
 	},
@@ -158,7 +159,9 @@ export function postingOutcome(
 	const totals = `${
 		run.failures
 			? `${run.failures} of ${run.selected} Checks failed`
-			: `all ${run.selected} Checks passed`
+			: run.pathSkipped > 0
+				? `${run.selected - run.pathSkipped} passed, ${run.pathSkipped} skipped`
+				: `all ${run.selected} Checks passed`
 	}${notRunSuffix}`;
 	return {
 		message:

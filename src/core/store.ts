@@ -12,6 +12,7 @@ export type StoredRun = {
 	name: string;
 	record: RunRecord;
 	hasLog: boolean;
+	url?: string;
 };
 
 export type StoredCheck = CheckRecord & {
@@ -44,6 +45,7 @@ export type StoredScreens = {
 };
 
 export type CommitRecords = {
+	url?: string;
 	checks: StoredCheck[];
 	notRun: StoredNotRun[];
 	runs: StoredRun[];
@@ -154,7 +156,7 @@ export interface Store {
 	latestRun(
 		commit: string,
 		name: string,
-	): Promise<{ id: string; record: RunRecord } | undefined>;
+	): Promise<{ id: string; record: RunRecord; url?: string } | undefined>;
 	listRuns(commit: string): Promise<StoredRun[]>;
 	writeRun(input: WriteRunInput): Promise<WriteRunResult>;
 

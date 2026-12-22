@@ -144,7 +144,7 @@ export async function pollDeviceToken({
 			throw new Error("Authorization was denied.");
 		}
 		if (code === "expired_token") {
-			throw new Error("Device code expired. Run `lapdog auth login` again.");
+			throw new Error("Device code expired. Run `lapdog-ci auth login` again.");
 		}
 
 		const detail = err.success
@@ -153,7 +153,7 @@ export async function pollDeviceToken({
 		throw new Error(`Device authorization failed: ${detail}`);
 	}
 
-	throw new Error("Device code expired. Run `lapdog auth login` again.");
+	throw new Error("Device code expired. Run `lapdog-ci auth login` again.");
 }
 
 export async function fetchSession(

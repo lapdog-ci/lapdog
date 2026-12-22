@@ -37,12 +37,12 @@ export async function runAuthStatus(options, ports) {
     const resolved = await auth.resolveToken(apiUrl);
     signal.throwIfAborted();
     if (!resolved) {
-        print("Not authenticated. Run `lapdog auth login` to sign in.");
+        print("Not authenticated. Run `lapdog-ci auth login` to sign in.");
         return 1;
     }
     const session = await auth.fetchSession(apiUrl, resolved.token, (input, init) => auth.fetch(input, { ...init, signal }));
     if (!session) {
-        print("Not authenticated (stored token is invalid or expired). Run `lapdog auth login` to sign in again.");
+        print("Not authenticated (stored token is invalid or expired). Run `lapdog-ci auth login` to sign in again.");
         return 1;
     }
     const sourceLabel = resolved.source === "env" ? " via LAPDOG_TOKEN" : "";

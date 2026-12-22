@@ -79,6 +79,7 @@ export class CloudStore {
                 name: r.name,
                 record,
                 hasLog: r.log.status === "ready",
+                ...(data.url ? { url: data.url } : {}),
             };
         });
         const screens = data.screens
@@ -107,6 +108,7 @@ export class CloudStore {
             : undefined;
         this.loadedCommits.add(commit);
         return {
+            ...(data.url ? { url: data.url } : {}),
             checks,
             notRun: data.notRun,
             runs,
@@ -128,7 +130,13 @@ export class CloudStore {
     async latestRun(commit, name) {
         const runs = await this.listRuns(commit);
         const match = runs.find((entry) => entry.name === name);
-        return match ? { id: match.id, record: match.record } : undefined;
+        return match
+            ? {
+                id: match.id,
+                record: match.record,
+                ...(match.url ? { url: match.url } : {}),
+            }
+            : undefined;
     }
     async listRuns(commit) {
         const { runs } = await this.readCommit(commit);

@@ -1,12 +1,41 @@
 import { join } from "node:path";
 import { AGENT_CLIS } from "./agent-clis.js";
+import { installPushGate } from "./push-gate.js";
 /** Claude Code reads .claude; Codex and other agents read .agents. */
 const SKILL_PATHS = [
-    ".claude/skills/lapdog/SKILL.md",
-    ".agents/skills/lapdog/SKILL.md",
+    ".claude/skills/lapdog-ci/SKILL.md",
+    ".agents/skills/lapdog-ci/SKILL.md",
 ];
 // No quotes, backticks or $: it is pasted inside double quotes in any shell.
-export const SETUP_PROMPT = "Set up lapdog in this repository by reading .agents/skills/lapdog/SKILL.md and following its Set up a repo steps.";
+export const SETUP_PROMPT = "Set up lapdog in this repository by reading .agents/skills/lapdog-ci/SKILL.md and following its Set up a repo steps.";
+export const INSTRUCTION_LINE = "After each commit on a PR branch, run `git push` so lapdog runs the Checks and posts Commit Statuses (or run `lapdog-ci checks` directly); see `.agents/skills/lapdog-ci/SKILL.md`.";
+// AGENTS.md first: a CLAUDE.md that links to it then already has the line.
+const INSTRUCTION_FILES = [
+    { name: "AGENTS.md", create: true },
+    // Claude Code reads only this one, which may pull AGENTS.md in with an import.
+    { name: "CLAUDE.md", create: false, imports: /(^|\s)@(\.\/)?AGENTS\.md\b/ },
+];
+// Matched loosely, so a reworded or rewrapped line is not added a second time.
+const hasInstruction = (text) => (text.includes("lapdog-ci checks") || text.includes("git push")) &&
+    text.includes(".agents/skills/lapdog-ci/SKILL.md");
+async function addInstruction(root, { files, print }) {
+    for (const { name, create, imports } of INSTRUCTION_FILES) {
+        const path = join(root, name);
+        const text = await files.readFile(path, "utf8").catch((error) => {
+            if (error.code === "ENOENT")
+                return undefined;
+            throw error;
+        });
+        if (text === undefined && !create)
+            continue;
+        if (text && (hasInstruction(text) || imports?.test(text)))
+            continue;
+        const eol = text?.includes("\r\n") ? "\r\n" : "\n";
+        const gap = text ? (text.endsWith("\n") ? eol : eol + eol) : "";
+        await files.writeText(path, `${text ?? ""}${gap}${INSTRUCTION_LINE}${eol}`);
+        print(`updated ${name}`);
+    }
+}
 async function installSkill(root, { files, git, print }) {
     const skill = await files.packagedSkill();
     for (const path of SKILL_PATHS) {
@@ -40,6 +69,8 @@ export async function init(ports) {
         throw new Error("error: not a git repository; run git init first");
     });
     await installSkill(root, ports);
+    await addInstruction(root, ports);
+    await installPushGate(root, ports);
     // No terminal means a program is reading, even an agent nothing else recognizes.
     const agent = !ports.isTTY || (await ports.isAgent());
     ports.print(agent
