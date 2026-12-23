@@ -1,0 +1,18 @@
+{
+	"$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+	"name": "lapdog-ci",
+	"owner": {
+		"name": "Lapdog CI"
+	},
+	"metadata": {
+		"description": "Lapdog skills for local pull request checks and Storybook screenshots."
+	},
+	"plugins": [
+		{
+			"name": "lapdog-ci",
+			"description": "Set up local pull request checks and publish Storybook screenshot comparisons with Lapdog.",
+			"source": "./",
+			"strict": false
+		}
+	]
+}
