@@ -1,10 +1,18 @@
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import dedent from "dedent";
 import { describe, expect, test } from "vitest";
-import { makeRepo, runChecks, sleep, spawnChecks } from "./cli-helpers.ts";
+import {
+	allOutput,
+	makeRepo,
+	runChecks,
+	runCli,
+	sleep,
+	spawnChecks,
+} from "./cli-helpers.ts";
 
 describe("lapdog CLI contract: jobs and locking", () => {
 	test("runs checks in parallel by default, serializes with jobs 1, and preserves output order", {
@@ -159,6 +167,32 @@ describe("lapdog CLI contract: jobs and locking", () => {
 		expect(Date.now() - started).toBeGreaterThanOrEqual(1000);
 		expect(result.stderr).toContain("Another lapdog Run holds");
 		sleeper.kill("SIGKILL");
+	});
+
+	test("screens waits its turn on the lock and --no-lock skips the wait", async () => {
+		const repo = await makeRepo();
+		const dir = await mkdtemp(join(tmpdir(), "lapdog-screens-lock-"));
+		const args = ["screens", "--base", "HEAD", "--dry-run", "--out", dir];
+		const holder = spawn(
+			"flock",
+			["--no-fork", repo.lock, "sh", "-c", "echo held; exec sleep 5"],
+			{ stdio: ["ignore", "pipe", "ignore"] },
+		);
+		try {
+			await once(holder.stdout, "data");
+			const unlocked = runCli(repo, [...args, "--no-lock"]);
+			expect(unlocked.status, allOutput(unlocked)).toBe(0);
+			expect(unlocked.stderr).not.toContain("Your Run is queued");
+
+			// Queueing here also proves the lock was held during the --no-lock Run.
+			const queued = runCli(repo, args);
+			expect(queued.status, allOutput(queued)).toBe(0);
+			expect(queued.stderr).toMatch(
+				/Your Run is queued[^\n]*\nRun started after queueing for \d+\.\d+s\./,
+			);
+		} finally {
+			holder.kill("SIGKILL");
+		}
 	});
 
 	test("runs unlocked when no flock is on PATH", async () => {
