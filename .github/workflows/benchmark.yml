@@ -1,0 +1,52 @@
+name: PR check benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full SHA expected at the selected branch
+        required: true
+        type: string
+      provider:
+        description: Runner provider
+        required: true
+        type: choice
+        options: [github, blacksmith]
+      cache:
+        description: Dependency store condition
+        required: true
+        type: choice
+        options: [cold, warm]
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ${{ inputs.provider == 'blacksmith' && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      # actions/checkout v4.4.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      # pnpm/action-setup v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+      # actions/setup-node v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22.23.5"
+      - name: Measure install and checks
+        env:
+          PROVIDER: ${{ inputs.provider }}
+          CACHE: ${{ inputs.cache }}
+          EXPECTED_SHA: ${{ inputs.sha }}
+        run: node scripts/benchmark/run.mjs "$PROVIDER" "$CACHE" "$EXPECTED_SHA" "$RUNNER_TEMP/pr-benchmark"
+      - name: Upload sample
+        if: always()
+        # actions/upload-artifact v4.6.2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: benchmark-${{ inputs.provider }}-${{ inputs.cache }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-benchmark/
+          if-no-files-found: warn
