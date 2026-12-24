@@ -1,0 +1,31 @@
+{
+	"sha": "ebe1acc31f0aa4058f58941ea8273fbdf0fb17b4",
+	"cliSourceSha": "ebe1acc31f0aa4058f58941ea8273fbdf0fb17b4",
+	"cliVersion": "3.1.0",
+	"nodeVersion": "v22.23.5",
+	"pnpmVersion": "10.15.0",
+	"laptop": {
+		"model": "Aspire AG15-51P",
+		"osVersion": "7.3.0-11-generic",
+		"power": "Balanced",
+		"os": "linux",
+		"release": "7.3.0-11-generic",
+		"arch": "x64",
+		"cpu": "13th Gen Intel(R) Core(TM) i7-1355U",
+		"logicalCpus": 12,
+		"memoryBytes": 15914553344
+	},
+	"columns": ["sample", "check_slots", "total_ms", "install_ms", "checks_ms"],
+	"runs": [
+		["cold-1", 4, 19761, 6363, 13393],
+		["cold-2", 4, 20244, 6422, 13818],
+		["cold-3", 4, 19348, 6356, 12987],
+		["cold-4", 4, 19396, 6547, 12846],
+		["cold-5", 4, 19500, 6202, 13294],
+		["warm-1", 4, 13458, 862, 12594],
+		["warm-2", 4, 13277, 807, 12469],
+		["warm-3", 4, 13548, 809, 12738],
+		["warm-4", 4, 16314, 1755, 14557],
+		["warm-5", 4, 13683, 876, 12806]
+	]
+}

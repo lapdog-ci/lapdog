@@ -12,7 +12,7 @@ $ lapdog-ci checks
 ## Install
 
 ```console
-$ pnpm add -D github:lapdog-ci/lapdog-ci#v3.1.0
+$ pnpm add -D github:lapdog-ci/lapdog-ci#v3.2.0
 $ pnpm add -D github:lapdog-ci/lapdog-ci#release
 ```
 
@@ -233,6 +233,18 @@ On GitHub, the PR shows:
 Reviewers see only pass/fail.
 
 ---
+
+## Requiring Checks before merge
+
+Besides one status per Check, `lapdog-ci checks` posts a `lapdog` status for the commit:
+
+- `success`: there is at least one Check and every configured one passed or was path-skipped.
+- `failure`: a Check failed, timed out or was blocked.
+- `pending`: a Run is in progress, or a Check has no result on this commit (for example after `--only`).
+
+It is posted after every Run, including one that reuses every result and posts no Check statuses. Before posting `success`, lapdog reads the commit's statuses from GitHub. If another clone or an overlapping Run left a Check failed or unposted, the status is not green, and `--force` reruns the Checks. A `--from-workflow` Run never posts it, so `require` only works for Checks in `lapdog.yml`.
+
+`lapdog-ci require` creates or updates the `lapdog` ruleset so the default branch requires that status. Check names can change without touching the rule. It keeps other rules in the ruleset, grants no bypass, and also refuses direct pushes to the default branch that lack the status. It needs admin access, and private repos need a paid GitHub plan.
 
 ## Checks with dependencies
 

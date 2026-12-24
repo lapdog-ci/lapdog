@@ -4,6 +4,7 @@ import packageJson from "../package.json" with { type: "json" };
 import { configureAuth } from "./auth/command.js";
 import { configureChecks } from "./checks/command.js";
 import { configureInit } from "./init/command.js";
+import { configureRequire } from "./require/command.js";
 import { configureRun } from "./run/command.js";
 import { configureScreens } from "./screens/command.js";
 import { configureShare } from "./share/command.js";
@@ -20,6 +21,7 @@ export async function main() {
     configureAuth(program.command("auth"));
     configureChecks(program.command("checks"), version);
     configureScreens(program.command("screens"));
+    configureRequire(program.command("require"));
     configureShare(program.command("share"));
     configureSummary(program.command("summary"));
     try {

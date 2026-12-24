@@ -1,6 +1,9 @@
 import { checkCompleted, describeCheck } from "../core/outcomes.js";
+import { GATE_CONTEXT, gateStatus } from "../core/status.js";
 import { errorMessage } from "../lib/clis/process.js";
 import { runWorkflowWithAct } from "./act-driver.js";
+import { postGate } from "./gate.js";
+import { checkOutcome } from "./outcome.js";
 import { planRun } from "./plan.js";
 import { preflight } from "./preflight.js";
 import { publishChecks } from "./publish.js";
@@ -48,6 +51,29 @@ export async function runChecks(options, ports) {
         }
         if (state.stop.signal.aborted)
             return;
+        // An interrupted Run must not leave an earlier green gate standing.
+        // The gate speaks for lapdog.yml only, so a workflow Run never posts it.
+        const gatePending = !info.workflow && plan.run.length > 0
+            ? state.post({
+                context: GATE_CONTEXT,
+                state: "pending",
+                description: "running…",
+            }, info.sha)
+            : undefined;
+        if (gatePending) {
+            state.pendingDone.add(gatePending.then(() => undefined));
+            // An old green gate would survive a failure nobody can post over it.
+            const cleared = await gatePending;
+            if (state.stop.signal.aborted)
+                return;
+            if (!cleared) {
+                const posted = await ports.gh
+                    .readStatuses(info.slug, info.sha)
+                    .catch(() => undefined);
+                if (!posted || posted.get(GATE_CONTEXT) === "success")
+                    return 1;
+            }
+        }
         const execution = info.workflow
             ? runWorkflowWithAct(info.workflow, plan.run, state, options.jobs, info.root, ports, info.repo.name)
             : runScheduled(plan.run, state, resolveJobs(options.jobs, info.jobs), info.root, ports);
@@ -57,7 +83,7 @@ export async function runChecks(options, ports) {
         if (state.stop.signal.aborted)
             return;
         state.phase = "posting";
-        return await publishChecks({
+        const exitCode = await publishChecks({
             plan,
             results,
             announceFailures,
@@ -67,6 +93,21 @@ export async function runChecks(options, ports) {
             noUpload: options.noUpload,
             ports,
         });
+        if (state.stop.signal.aborted || info.workflow)
+            return exitCode;
+        const current = [...plan.skipped, ...results];
+        const latest = new Map([...latestStatuses].map(([name, check]) => [name, check.outcome]));
+        for (const result of current)
+            latest.set(result.check.name, result.status === "reused"
+                ? result.stored.outcome
+                : checkOutcome(result));
+        const names = info.checks.map((check) => check.name);
+        const gated = await postGate(gateStatus(names, latest), names, {
+            read: () => ports.gh.readStatuses(info.slug, info.sha),
+            post: (post) => state.post(post, info.sha),
+            log: ports.log,
+        });
+        return gated ? exitCode : 1;
     }
     catch (error) {
         if (!ports.signal.aborted)

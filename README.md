@@ -5,19 +5,20 @@
 # Lapdog
 
 [![CI](https://github.com/lapdog-ci/lapdog-ci/actions/workflows/ci.yml/badge.svg)](https://github.com/lapdog-ci/lapdog-ci/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v3.1.0-blue)](https://github.com/lapdog-ci/lapdog-ci/releases)
+[![Release](https://img.shields.io/badge/release-v3.2.0-blue)](https://github.com/lapdog-ci/lapdog-ci/releases)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.12-brightgreen)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
 
-## Cloud CI throttles your agents and burns through your credits.
+Run pull request checks on the machine where you write code and post the results to GitHub. Use `lapdog-ci screens` to compare Storybook screenshots and show UI changes in a pull request comment. Your main branch can keep its cloud CI.
 
-Your agents already ran the tests locally, yet the PR sits idle in a GitHub runner queue waiting to run them again.
+**Set up Lapdog with your coding agent**
 
-`lapdog-ci` runs a pull request's checks on the Author's own machine instead and posts each result to GitHub as a Commit Status (`lapdog/<check>`). Your `main` branch keeps its normal cloud CI as the neutral authority.
-
-Works with any repository that uses GitHub pull requests.
+```text
+Add `github:lapdog-ci/lapdog-ci#release` to this repo as a dev dependency
+with its package manager, run `lapdog-ci init`, and follow what it prints.
+```
 
 ## Install
 
@@ -27,15 +28,15 @@ Add it as a dev dependency, so the version is pinned in the project next to its 
 
 ```sh
 # pnpm
-pnpm add -D github:lapdog-ci/lapdog-ci#v3.1.0
+pnpm add -D github:lapdog-ci/lapdog-ci#v3.2.0
 pnpm exec lapdog-ci init
 
 # npm
-npm i -D github:lapdog-ci/lapdog-ci#v3.1.0
+npm i -D github:lapdog-ci/lapdog-ci#v3.2.0
 npx --no -- lapdog-ci init
 
 # bun
-bun add -D github:lapdog-ci/lapdog-ci#v3.1.0
+bun add -D github:lapdog-ci/lapdog-ci#v3.2.0
 bunx --no-install lapdog-ci init
 ```
 
@@ -43,12 +44,23 @@ bunx --no-install lapdog-ci init
 
 ```sh
 $ pnpm exec lapdog-ci --version   # or: npx --no -- lapdog-ci --version, bunx --no-install lapdog-ci --version
-3.1.0
+3.2.0
 ```
 
-For one-off runs use `npx github:lapdog-ci/lapdog-ci#v3.1.0 checks`, `pnpm dlx`, or `bunx`; pin a tag for repeatability, because `pnpm dlx` and `bunx` cache the moving `#release` ref.
+For one-off runs use `npx github:lapdog-ci/lapdog-ci#v3.2.0 checks`, `pnpm dlx`, or `bunx`; pin a tag for repeatability, because `pnpm dlx` and `bunx` cache the moving `#release` ref.
 
 `main` carries source only; installs come from the [`release`](https://github.com/lapdog-ci/lapdog-ci/tree/release) branch and its tags.
+
+### Claude Code plugin
+
+Install the Lapdog skill in Claude Code:
+
+```sh
+claude plugin marketplace add lapdog-ci/lapdog-ci
+claude plugin install lapdog-ci@lapdog-ci
+```
+
+Run the project setup above to install the CLI and configure checks for your repository.
 
 ### Upgrading to 2.0
 
@@ -105,6 +117,8 @@ posted 2 Commit Statuses to rin/parser 3f9c2ab; all 2 Checks passed, 2 not run
 ```
 
 Each runnable job becomes a Check (`lapdog/<workflow file>/<job id>`). Jobs that need secrets (other than `GITHUB_TOKEN`), macOS/Windows runners, or exclude forks are marked `not run` with their reason and post no Commit Status.
+
+To block merging until every Check passes, run `lapdog-ci require` once. It requires the `lapdog` status, which is green only when at least one Check exists and all of them passed on the commit. It covers Checks in `lapdog.yml`, not `--from-workflow` jobs.
 
 Checks are declared in `lapdog.yml` at the repository root, as a list:
 

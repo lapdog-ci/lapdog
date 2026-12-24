@@ -1,6 +1,7 @@
 import {
 	type CheckOutcome,
 	checkCompleted,
+	checkFailed,
 	describeCheck,
 } from "./outcomes.js";
 
@@ -69,4 +70,31 @@ export function checkStatus(name: string, outcome: CheckOutcome): StatusPost {
 		state,
 		description: describeCheck(outcome),
 	};
+}
+
+// The one context a branch rule requires: Check names change, this doesn't.
+export const GATE_CONTEXT = "lapdog";
+
+/** Green only when there is at least one Check and every one has passed. */
+export function gateStatus(
+	names: readonly string[],
+	latest: ReadonlyMap<string, CheckOutcome>,
+): StatusPost {
+	const post = (
+		state: StatusPost["state"],
+		description: string,
+	): StatusPost => ({ context: GATE_CONTEXT, state, description });
+	const total = `${names.length} Check${names.length === 1 ? "" : "s"}`;
+	if (names.length === 0) return post("failure", "no Checks to run");
+	const outcomes = names.map((name) => latest.get(name));
+	const failed = outcomes.filter(
+		(outcome) => outcome && checkCompleted(outcome) && checkFailed(outcome),
+	).length;
+	if (failed > 0) return post("failure", `${failed} of ${total} failed`);
+	const unfinished = outcomes.filter(
+		(outcome) => !outcome || checkFailed(outcome),
+	).length;
+	if (unfinished > 0)
+		return post("pending", `${unfinished} of ${total} not run`);
+	return post("success", `all ${total} passed`);
 }

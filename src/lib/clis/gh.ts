@@ -52,6 +52,27 @@ async function gh(args: string[]) {
 	return stdout.trim();
 }
 
+/** The newest state of each status context on `sha`. */
+export async function readStatuses(
+	repo: string,
+	sha: string,
+): Promise<Map<string, string>> {
+	const out = await gh([
+		"api",
+		`repos/${repo}/commits/${sha}/statuses?per_page=100`,
+		"--paginate",
+		"--jq",
+		".[] | {context, state}",
+	]);
+	const states = new Map<string, string>();
+	// GitHub lists the newest status first.
+	for (const line of out.split("\n").filter(Boolean)) {
+		const { context, state } = JSON.parse(line);
+		if (!states.has(context)) states.set(context, state);
+	}
+	return states;
+}
+
 /** The open PR whose head is `branch`, if any. */
 export async function findPullRequest(
 	repo: GitHubRepo,
@@ -198,6 +219,38 @@ export async function upsertComment(
 		]);
 	}
 	return createdUrl;
+}
+
+export async function listRulesets(
+	repo: string,
+): Promise<{ id: number; name: string }[]> {
+	return JSON.parse(
+		await gh([
+			"api",
+			`repos/${repo}/rulesets?includes_parents=false&targets=branch`,
+		]),
+	);
+}
+
+export async function readRuleset(repo: string, id: number): Promise<unknown> {
+	return JSON.parse(await gh(["api", `repos/${repo}/rulesets/${id}`]));
+}
+
+/** Creates the ruleset, or replaces the one with `id`, from a JSON file. */
+export async function saveRuleset(
+	repo: string,
+	file: string,
+	id?: number,
+): Promise<void> {
+	const path = `repos/${repo}/rulesets${id === undefined ? "" : `/${id}`}`;
+	await gh([
+		"api",
+		"-X",
+		id === undefined ? "POST" : "PUT",
+		path,
+		"--input",
+		file,
+	]);
 }
 
 // Unknown visibility gets the same protection as a private repository.

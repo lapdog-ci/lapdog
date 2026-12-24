@@ -91,6 +91,34 @@ describe("lapdog CLI contract: basics and preflight", () => {
 		expect(existsSync(join(repo.dir, ".git", "lapdog"))).toBe(false);
 	});
 
+	test("screens compares against the merge base with a default branch not named main", async () => {
+		const repo = await makeRepo();
+		const commit = (message: string) => {
+			git(["commit", "-q", "--allow-empty", "-m", message], repo.dir);
+			return git(["rev-parse", "HEAD"], repo.dir);
+		};
+		// origin/main is a decoy: falling back to it would pick repo.sha.
+		git(["push", "-q", "origin", "HEAD:main"], repo.dir);
+		const forkPoint = commit("fork point");
+		const head = commit("feature work");
+		git(["switch", "-q", "--detach", forkPoint], repo.dir);
+		commit("trunk moved on");
+		git(["push", "-q", "origin", "HEAD:refs/heads/trunk"], repo.dir);
+		git(["switch", "-q", "feature/login"], repo.dir);
+		git(["remote", "set-head", "origin", "trunk"], repo.dir);
+		const out = join(
+			await mkdtemp(join(tmpdir(), "lapdog-screens-")),
+			"report",
+		);
+
+		const result = runCli(repo, ["screens", "--dry-run", "--out", out]);
+
+		expect(result.status, allOutput(result)).toBe(0);
+		expect(allOutput(result)).toContain(
+			`base ${forkPoint.slice(0, 7)} → head ${head.slice(0, 7)}`,
+		);
+	});
+
 	test("returns exit 2 and exact errors for argument failures", () => {
 		for (const [args, message] of [
 			[["--forse"], "error: unknown option '--forse'\n(Did you mean --force?)"],
